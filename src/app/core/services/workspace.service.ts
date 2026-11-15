@@ -915,15 +915,19 @@ export class WorkspaceService {
       }
 
       const zone = newStudent.zone ?? zoneFor(newStudent.roomName);
+      const startAt = newStudent.checkInTime ? parseSessionTimeToDate(newStudent.checkInTime, newStudent.date) : new Date();
+      let expectedEnd = newStudent.expectedCheckout ? parseSessionTimeToDate(newStudent.expectedCheckout, newStudent.date) : null;
+      // a planned leave time before the start is on the next day (11 PM → 2 AM)
+      if (expectedEnd && expectedEnd.getTime() <= startAt.getTime()) expectedEnd = new Date(expectedEnd.getTime() + 24 * 60 * 60 * 1000);
       const payload = {
         studentId: studentGuid || null,
         roomId: newStudent.roomId || null,
         zone,
         date: newStudent.date || new Date().toISOString(),
-        timeFrom: newStudent.checkInTime ? parseSessionTimeToDate(newStudent.checkInTime, newStudent.date).toISOString() : new Date().toISOString(),
+        timeFrom: startAt.toISOString(),
         // timeTo is the real check-out; the planned leave time goes in expectedEndAt
         timeTo: null,
-        expectedEndAt: newStudent.expectedCheckout ? parseSessionTimeToDate(newStudent.expectedCheckout, newStudent.date).toISOString() : null,
+        expectedEndAt: expectedEnd ? expectedEnd.toISOString() : null,
         type: workspaceTypeFor(newStudent.billingType),
         printing: newStudent.printingCount || 0,
         wallet: newStudent.walletAmount || 0,

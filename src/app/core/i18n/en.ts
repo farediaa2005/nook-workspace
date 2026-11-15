@@ -2152,7 +2152,6 @@ export const dictionary: { en: Translations } = {
     cpnExhausted: 'This code has reached its usage limit',
     cpnWorkspaceOnly: 'This coupon is for the workspace only and cannot be used for classroom bookings',
     cpnClassroomOnly: 'This coupon is for classroom bookings only and cannot be used in the workspace',
-    catStockSyncFailed: 'Could not update the stock of "{name}" on the server: {error}',
     clsCateringSyncFailed: 'Could not save the catering order on the server: {error}',
     pkgLoadFailed: 'Could not load packages from the server',
     pkgMembersLoadFailed: 'Could not load the members list',
@@ -2257,7 +2256,6 @@ export const dictionary: { en: Translations } = {
     shWalletsCategory: 'Wallets',
     shWalletsCategorySub: 'Top-ups taken in · {paid} of revenue paid from wallets',
     // --- QA fixes ---
-    catSaleNotRecorded: 'The sale was not recorded on the shift: {error}',
     cafePaidWithSession: 'Charged with the session',
     cafePaidWallets: 'Wallets (Vodafone / InstaPay / Fawry)',
     cafeUnitsSoldPeriod: 'units sold in this period',
@@ -2277,6 +2275,23 @@ export const dictionary: { en: Translations } = {
     roomAvailPickTime: 'Pick a date and time to check',
     // --- pricing ---
     setOverageRule: 'Longer than {hours} hours: {price} EGP, plus for every extra hour',
-    setOverageRateLabel: 'Price of every hour after the last tier'
+    setOverageRateLabel: 'Price of every hour after the last tier',
+    // --- cafe ---
+    catSaleSending: 'Recording the sale…',
+    catSaleDoneInvoice: 'Recorded — invoice {invoice}',
+    // --- stock ---
+    stockAdjustTitle: 'Adjust stock',
+    stockReasonLabel: 'Reason',
+    stockReasonRestock: 'Restock',
+    stockReasonCount: 'Stock count',
+    stockReasonDamaged: 'Damaged',
+    stockReasonCorrection: 'Correction',
+    stockReasonEdit: 'Edited from the product window',
+    stockAmountLabel: 'Quantity',
+    stockAdd: 'Add',
+    stockRemove: 'Remove',
+    stockPreview: 'Stock now {now} → after {after}',
+    stockNotEnough: 'Only {stock} in stock',
+    stockAdjusted: 'Stock of {name} is now {stock}'
   }
 };

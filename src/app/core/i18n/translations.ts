@@ -2154,7 +2154,6 @@ export interface Translations {
   cpnExhausted: string;
   cpnWorkspaceOnly: string;
   cpnClassroomOnly: string;
-  catStockSyncFailed: string;
   clsCateringSyncFailed: string;
   pkgLoadFailed: string;
   pkgMembersLoadFailed: string;
@@ -2259,7 +2258,6 @@ export interface Translations {
   shWalletsCategory: string;
   shWalletsCategorySub: string;
   // --- QA fixes ---
-  catSaleNotRecorded: string;
   cafePaidWithSession: string;
   cafePaidWallets: string;
   cafeUnitsSoldPeriod: string;
@@ -2280,4 +2278,21 @@ export interface Translations {
   // --- pricing ---
   setOverageRule: string;
   setOverageRateLabel: string;
+  // --- cafe ---
+  catSaleSending: string;
+  catSaleDoneInvoice: string;
+  // --- stock ---
+  stockAdjustTitle: string;
+  stockReasonLabel: string;
+  stockReasonRestock: string;
+  stockReasonCount: string;
+  stockReasonDamaged: string;
+  stockReasonCorrection: string;
+  stockReasonEdit: string;
+  stockAmountLabel: string;
+  stockAdd: string;
+  stockRemove: string;
+  stockPreview: string;
+  stockNotEnough: string;
+  stockAdjusted: string;
 }

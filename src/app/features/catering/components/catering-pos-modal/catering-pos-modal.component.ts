@@ -1,4 +1,3 @@
-import { formatCafeSaleDescription } from '../../../../core/utils/cafe-sale.util';
 import { Component, ElementRef, computed, inject, input, output, signal, viewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -7,6 +6,8 @@ import { CateringService } from '../../../../core/services/catering.service';
 import { ShiftService } from '../../../../core/services/shift.service';
 import { CateringProduct, PosCartItem } from '../../../../core/models/catering.model';
 import { resolveImageUrl } from '../../../../core/utils/image-url.util';
+import { extractApiErrorMessage } from '../../../../core/utils/api-error.util';
+import { CafePayWay } from '../../../../core/services/api/cafe-sale-api.service';
 
 interface PosTargetRoomItem {
   id?: string;
@@ -85,6 +86,13 @@ export class CateringPosModalComponent {
   discountAmount = signal<number>(0);
   isSuccessState = signal<boolean>(false);
   successMessage = signal<string>('');
+  /** how a direct sale is paid: 1 cash, 2 Vodafone Cash, 3 InstaPay, 4 Fawry */
+  payWay = signal<CafePayWay>(1);
+  isSubmitting = signal(false);
+  saleError = signal('');
+  readonly payWays: { value: CafePayWay; key: 'cash' | 'vodafoneCash' | 'instaPay' | 'fawry' }[] = [
+    { value: 1, key: 'cash' }, { value: 2, key: 'vodafoneCash' }, { value: 3, key: 'instaPay' }, { value: 4, key: 'fawry' },
+  ];
 
   allProducts = this.cateringService.products;
 
@@ -262,42 +270,38 @@ export class CateringPosModalComponent {
   }
 
   completeCashSale(): void {
-    if (this.isSuccessState()) return;
+    if (this.isSuccessState() || this.isSubmitting()) return;
     if (!this.shiftService.guardActiveShift(this.t().catCompleteSale)) {
       return;
     }
     if (this.cartItems().length === 0) return;
 
-    const total = this.cartTotal();
     const items = this.cartItems();
 
-    // 1. Deduct stock (server) and update the cafe figures on this page
-    this.cateringService.processPosSale({
-      items,
-      paymentMethod: 'cash',
-      total
+    // One server call records the sale, deducts the stock and adds the income to the open shift
+    // (POST /api/CafeSales). The cart is only cleared once the server accepted it; a refusal (no open
+    // shift, not enough stock) keeps the cart and shows the server's reason.
+    this.saleError.set('');
+    this.isSubmitting.set(true);
+    this.cateringService.recordDirectSale(items, this.payWay()).subscribe({
+      next: (sale) => {
+        this.isSubmitting.set(false);
+        this.successMessage.set(sale?.invoiceNumber
+          ? this.langService.tf('catSaleDoneInvoice', { invoice: sale.invoiceNumber, total: sale.totalCost })
+          : this.t().saleSuccessShift);
+        this.isSuccessState.set(true);
+        setTimeout(() => {
+          this.isSuccessState.set(false);
+          this.clearCart();
+          this.payWay.set(1);
+          this.saleCompleted.emit();
+        }, 1600);
+      },
+      error: (err) => {
+        this.isSubmitting.set(false);
+        this.saleError.set(extractApiErrorMessage(err, this.t().connectionErrorFallback));
+      },
     });
-
-    // 2. Record the sale on the server's shift as cafe income. Before, it was only added in this browser,
-    //    so a refresh lost the money, the sales count and the revenue (QA). The description keeps a fixed
-    //    "name ×qty" format that the cafe statistics read back (CafeSalesService).
-    this.shiftService.addManualShiftItem({
-      amount: total,
-      type: 'revenue',
-      paymentMethod: 'cash',
-      category: 'canteen',
-      description: formatCafeSaleDescription(items.map(i => ({ name: i.product.name, quantity: i.quantity }))),
-    }).subscribe({
-      error: (err) => this.cateringService.notifySaleNotRecorded(err),
-    });
-
-    this.successMessage.set(this.t().saleSuccessShift);
-    this.isSuccessState.set(true);
-    setTimeout(() => {
-      this.isSuccessState.set(false);
-      this.clearCart();
-      this.saleCompleted.emit();
-    }, 1200);
   }
 
   confirmAddToRoomSession(): void {
@@ -312,13 +316,8 @@ export class CateringPosModalComponent {
     const items = this.cartItems();
     const itemsSummary = items.map(i => `${i.product.name} (x${i.quantity})`).join(', ');
 
-    // 1. Catering analytics; stock is deducted by the session catering API (POST …/catering)
-    this.cateringService.processPosSale({
-      items,
-      paymentMethod: 'app',
-      total,
-      deductStockOnServer: false
-    });
+    // 1. This page's stock figures; the server deducts the stock through the session catering API (POST …/catering)
+    this.cateringService.processPosSale({ items });
 
     // 2. Record under the active shift
     this.shiftService.recordTransaction({

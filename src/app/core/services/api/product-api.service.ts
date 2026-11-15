@@ -171,6 +171,14 @@ export class ProductApiService extends BaseApiService {
     );
   }
 
+  /**
+   * Change the stock only, by a signed amount (restock = positive, count / damage = negative) —
+   * POST /api/Products/{id}/adjust-stock. The server refuses to go below zero with a clear message.
+   */
+  adjustStock(id: string, change: number, reason: string): Observable<ProductDto> {
+    return this.post<ApiResponse<ProductDto>>(API_ENDPOINTS.PRODUCTS.ADJUST_STOCK(id), { change, reason }).pipe(map(extractData));
+  }
+
   /** Get unique product categories list — GET /api/Products/categories */
   getProductCategories(): Observable<string[]> {
     return this.get<ApiResponse<string[]> | string[]>(API_ENDPOINTS.PRODUCTS.CATEGORIES).pipe(

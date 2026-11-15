@@ -18,6 +18,8 @@ import { SearchBoxComponent } from '../../../shared/components/search-box/search
 import { CateringPosModalComponent, PosTargetRoom } from '../../catering/components/catering-pos-modal/catering-pos-modal.component';
 import { AuthService } from '../../../core/services/auth.service';
 import { SettingsService } from '../../../core/services/settings.service';
+import { PricingPlanApiService } from '../../../core/services/api/pricing-plan-api.service';
+import { PricingSuggestionDto } from '../../../core/models/pricing-plan.model';
 import { PackageService } from '../../../core/services/package.service';
 import { StudentApiService, BackendStudentDto } from '../../../core/services/api/student-api.service';
 import { generateAvatarSvg, getSafeAvatar } from '../../../core/utils/avatar.util';
@@ -92,6 +94,7 @@ export class ShowStudentComponent implements OnInit, OnDestroy {
   private studentApi = inject(StudentApiService);
   private cateringService = inject(CateringService);
   private settingsService = inject(SettingsService);
+  private pricingPlanApi = inject(PricingPlanApiService);
   private packageService = inject(PackageService);
   private couponApi = inject(CouponApiService);
   private route = inject(ActivatedRoute);
@@ -1234,7 +1237,9 @@ export class ShowStudentComponent implements OnInit, OnDestroy {
     if (!this.ciTime() || !this.ciExpectedCheckout()) return true;
     const startMins = this.parseTimeToMinutes(this.ciTime());
     const endMins = this.parseTimeToMinutes(this.ciExpectedCheckout());
-    return endMins > startMins;
+    // A leave time earlier than the start means the next day (11 PM → 2 AM). Before, it was refused, so a
+    // check-in after 9 PM was blocked by its own default leave time (start + 3 h).
+    return endMins !== startMins;
   });
 
   crossesMidnight = computed(() => {
@@ -1249,8 +1254,9 @@ export class ShowStudentComponent implements OnInit, OnDestroy {
     if (!this.ciTime() || !this.ciExpectedCheckout()) return 1;
     const startMins = this.parseTimeToMinutes(this.ciTime());
     const endMins = this.parseTimeToMinutes(this.ciExpectedCheckout());
-    const diffMins = endMins - startMins;
-    if (diffMins <= 0) return 0;
+    let diffMins = endMins - startMins;
+    if (diffMins === 0) return 0;
+    if (diffMins < 0) diffMins += 24 * 60; // leaves after midnight
     return Number((diffMins / 60).toFixed(1));
   });
 
@@ -1360,9 +1366,27 @@ export class ShowStudentComponent implements OnInit, OnDestroy {
   isEditBaseCostOpen = signal(false);
   editBaseCostInput = signal<number>(20);
 
+  /**
+   * The server's price for this stay (GET /api/PricingPlans/suggestion), so checkout shows exactly what the
+   * server charges, with its breakdown. Until it answers (or if it cannot), the tier table is used.
+   */
+  coServerQuote = signal<PricingSuggestionDto | null>(null);
+
+  private loadCheckoutQuote(roomId: string | null | undefined, hours: number): void {
+    this.coServerQuote.set(null);
+    const id = roomId || this.settingsService.pricingTiers().find(t => t.roomId)?.roomId;
+    if (!id || !(hours > 0)) return;
+    this.pricingPlanApi.getSuggestion(id, 1, hours).subscribe({
+      next: (q) => { if (q && this.coDurationHours() === hours) this.coServerQuote.set(q); },
+      error: () => { /* the tier table price stays */ },
+    });
+  }
+
   coBaseCost = computed(() => {
     if (this.coPaymentMethod() === 'package') return 0;
     if (this.coCustomBaseCost() !== null) return this.coCustomBaseCost()!;
+    const quote = this.coServerQuote();
+    if (quote && Number.isFinite(Number(quote.suggestedCost))) return Number(quote.suggestedCost);
     return this.settingsService.calculateStudentCost(this.coDurationHours());
   });
 
@@ -1374,6 +1398,9 @@ export class ShowStudentComponent implements OnInit, OnDestroy {
     if (this.coCustomBaseCost() !== null) {
       return this.t().wsCustomBaseRate;
     }
+
+    const quote = this.coServerQuote();
+    if (quote?.breakdown) return quote.breakdown;
 
     const dur = this.coDurationHours();
     const tiers = [...this.settingsService.pricingTiers()].sort((a, b) => a.fromHours - b.fromHours);
@@ -1464,7 +1491,7 @@ export class ShowStudentComponent implements OnInit, OnDestroy {
     return {
       type: 'student',
       title: this.t().wsCheckout,
-      subtitle: `${this.t().wsFinalizingSessionFor} ${student.name} (${student.phone || ''})`,
+      subtitle: `${this.t().wsFinalizingSessionFor} ${student.name}${student.phone ? ` (${student.phone})` : ''}`,
       session: {
         studentName: student.name,
         roomName: student.roomName || student.faculty || student.college || '',
@@ -1914,6 +1941,7 @@ export class ShowStudentComponent implements OnInit, OnDestroy {
 
     this.coDurationDisplay.set(durStr);
     this.coDurationHours.set(hoursFloat);
+    this.loadCheckoutQuote((student as { roomId?: string | null }).roomId, hoursFloat);
 
     this.coCustomBaseCost.set(null);
     this.coHourlyRate.set(20);

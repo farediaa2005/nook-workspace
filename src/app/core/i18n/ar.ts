@@ -2152,7 +2152,6 @@ export const dictionary: { ar: Translations } = {
     cpnExhausted: 'تم استنفاد الحد الأقصى لاستخدام الكود ده',
     cpnWorkspaceOnly: 'كوبون مخصص لمساحة العمل (Workspace) بس ومينفعش استخدامه لحجوزات القاعات',
     cpnClassroomOnly: 'كوبون مخصص لحجوزات القاعات (Classroom) بس ومينفعش استخدامه لمساحة العمل',
-    catStockSyncFailed: 'حصلت مشكلة في تحديث مخزون "{name}" على السيرفر: {error}',
     clsCateringSyncFailed: 'حصلت مشكلة في تسجيل طلب الكاترنج على السيرفر: {error}',
     pkgLoadFailed: 'حصلت مشكلة في تحميل الباقات من السيرفر',
     pkgMembersLoadFailed: 'حصلت مشكلة في تحميل قائمة الأعضاء',
@@ -2257,7 +2256,6 @@ export const dictionary: { ar: Translations } = {
     shWalletsCategory: 'المحافظ',
     shWalletsCategorySub: 'شحن اتدفع كاش · {paid} من الإيراد اتدفع من المحافظ',
     // --- QA fixes ---
-    catSaleNotRecorded: 'البيعة ما اتسجلتش في الشيفت: {error}',
     cafePaidWithSession: 'اتحسبت مع الجلسة',
     cafePaidWallets: 'محافظ (فودافون / إنستاباي / فوري)',
     cafeUnitsSoldPeriod: 'قطعة اتباعت في الفترة دي',
@@ -2277,6 +2275,23 @@ export const dictionary: { ar: Translations } = {
     roomAvailPickTime: 'اختار التاريخ والوقت عشان نشوف التوفر',
     // --- pricing ---
     setOverageRule: 'أكتر من {hours} ساعة: {price} ج، وفوقهم لكل ساعة زيادة',
-    setOverageRateLabel: 'سعر كل ساعة بعد آخر شريحة'
+    setOverageRateLabel: 'سعر كل ساعة بعد آخر شريحة',
+    // --- cafe ---
+    catSaleSending: 'بنسجل البيعة…',
+    catSaleDoneInvoice: 'اتسجلت — فاتورة {invoice}',
+    // --- stock ---
+    stockAdjustTitle: 'تعديل المخزون',
+    stockReasonLabel: 'السبب',
+    stockReasonRestock: 'توريد',
+    stockReasonCount: 'جرد',
+    stockReasonDamaged: 'تالف',
+    stockReasonCorrection: 'تصحيح',
+    stockReasonEdit: 'تعديل من شاشة المنتج',
+    stockAmountLabel: 'الكمية',
+    stockAdd: 'إضافة',
+    stockRemove: 'خصم',
+    stockPreview: 'المخزون دلوقتي {now} ← بعد التعديل {after}',
+    stockNotEnough: 'المتاح في المخزون {stock} بس',
+    stockAdjusted: 'مخزون {name} بقى {stock}'
   }
 };

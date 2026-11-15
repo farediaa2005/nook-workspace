@@ -1537,3 +1537,13 @@
     height: 14px !important;
   }
 }
+
+/* Payment method of a direct sale */
+.pos-payway { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+.pos-payway-btn {
+  padding: 7px 4px; border: 1px solid var(--border); border-radius: var(--radius-xs); background: var(--surface);
+  color: var(--text-secondary); font-size: var(--fs-2xs); font-weight: 700; cursor: pointer; white-space: nowrap;
+}
+.pos-payway-btn--active { border-color: var(--primary); color: var(--primary); background: color-mix(in srgb, var(--primary) 12%, transparent); }
+.pos-payway-btn:disabled { opacity: .6; cursor: default; }
+.pos-sale-error { margin: 0 0 8px; color: var(--danger-strong); font-size: var(--fs-ui); font-weight: 600; }

@@ -89,3 +89,18 @@ export interface UpdatePackagePricingPlanDto {
   note?: string | null;
 }
 
+
+/** GET /api/PricingPlans/suggestion — the server's price for a stay */
+export interface PricingSuggestionDto {
+  roomId: string;
+  scope: number;
+  hours: number;
+  baseHours: number;
+  baseCost: number;
+  overageHourlyRate: number;
+  overageHours: number;
+  overageCost: number;
+  suggestedCost: number;
+  /** ready to show, e.g. "12 ساعة (70 ج) + 8 ساعة زيادة × 15 ج = 190 ج" */
+  breakdown: string;
+}

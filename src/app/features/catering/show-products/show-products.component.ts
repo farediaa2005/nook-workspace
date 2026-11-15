@@ -18,6 +18,7 @@ import { CateringProduct } from '../../../core/models/catering.model';
 import { exportToCsv } from '../../../core/utils/csv.util';
 import { getTodayDateISO, parseIsoToLocalDate } from '../../../core/utils/date-time.util';
 import { resolveImageUrl } from '../../../core/utils/image-url.util';
+import { extractApiErrorMessage } from '../../../core/utils/api-error.util';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
 import { EmptyStateComponent } from '../../../shared/components/empty-state/empty-state.component';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
@@ -41,7 +42,7 @@ type CategoryFilterTab = 'all' | 'Snacks' | 'Merchandise' | 'Beverages' | 'Coffe
   styleUrl: './show-products.component.css'
 })
 export class ShowProductsComponent implements OnInit {
-  private langService = inject(LanguageService);
+  protected langService = inject(LanguageService);
   private cateringService = inject(CateringService);
   /** This month's sales per product, read from the server (survives a refresh) */
   private cafe = inject(CafeSalesService);
@@ -335,13 +336,66 @@ export class ShowProductsComponent implements OnInit {
       image: this.editImagePreview() || ''
     };
 
-    this.cateringService.updateProduct(updated).subscribe({
+    // stock typed here is applied as a change on the live stock, so sales made since the window opened stay
+    this.cateringService.saveProductEdit(updated, stockVal - current.stock, this.t().stockReasonEdit).subscribe({
       next: () => {
         this.closeEditModal();
       },
       error: (err) => {
-        alert(err?.error?.message || err?.message || this.t().failedToUpdateProduct);
+        this.workspaceService.showToast(extractApiErrorMessage(err, this.t().failedToUpdateProduct), 'error');
       }
+    });
+  }
+
+  // ---- Stock adjustment (restock / count / damaged), POST /api/Products/{id}/adjust-stock ----
+  stockTarget = signal<CateringProduct | null>(null);
+  stockDirection = signal<1 | -1>(1);
+  stockAmount = signal<number | null>(null);
+  stockReason = signal<'restock' | 'count' | 'damaged' | 'correction'>('restock');
+  stockSaving = signal(false);
+  stockError = signal('');
+  readonly stockReasons = ['restock', 'count', 'damaged', 'correction'] as const;
+  stockReasonLabel(r: string): string {
+    const t = this.t();
+    return r === 'restock' ? t.stockReasonRestock : r === 'count' ? t.stockReasonCount : r === 'damaged' ? t.stockReasonDamaged : t.stockReasonCorrection;
+  }
+  stockAfter = computed(() => {
+    const p = this.stockTarget();
+    return p ? p.stock + this.stockDirection() * Math.max(0, Number(this.stockAmount()) || 0) : 0;
+  });
+
+  openStockModal(product: CateringProduct): void {
+    if (!this.shiftService.guardActiveShift(this.t().stockAdjustTitle)) return;
+    this.stockTarget.set(product);
+    this.stockDirection.set(1);
+    this.stockAmount.set(null);
+    this.stockReason.set('restock');
+    this.stockError.set('');
+  }
+
+  setStockReason(r: 'restock' | 'count' | 'damaged' | 'correction'): void {
+    this.stockReason.set(r);
+    if (r === 'restock') this.stockDirection.set(1);
+    if (r === 'damaged') this.stockDirection.set(-1);
+  }
+
+  saveStockAdjustment(): void {
+    const p = this.stockTarget();
+    const n = Math.floor(Number(this.stockAmount()) || 0);
+    if (!p || n <= 0 || this.stockSaving()) return;
+    if (this.stockAfter() < 0) { this.stockError.set(this.langService.tf('stockNotEnough', { stock: p.stock })); return; }
+    this.stockSaving.set(true);
+    this.stockError.set('');
+    this.cateringService.adjustProductStock(p.id, this.stockDirection() * n, this.stockReasonLabel(this.stockReason())).subscribe({
+      next: (dto) => {
+        this.stockSaving.set(false);
+        this.stockTarget.set(null);
+        this.workspaceService.showToast(this.langService.tf('stockAdjusted', { name: p.name, stock: dto?.quantity ?? this.stockAfter() }), 'success');
+      },
+      error: (err) => {
+        this.stockSaving.set(false);
+        this.stockError.set(extractApiErrorMessage(err, this.t().connectionErrorFallback));
+      },
     });
   }
 

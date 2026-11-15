@@ -4,6 +4,7 @@ import { ShiftApiService } from './api/shift-api.service';
 import { WorkspaceApiService } from './api/workspace-api.service';
 import { ClassroomApiService } from './api/classroom-api.service';
 import { CateringService } from './catering.service';
+import { CafeSaleApiService, CafeSalesStatsDto } from './api/cafe-sale-api.service';
 import { parseCafeSaleDescription } from '../utils/cafe-sale.util';
 
 export type CafePeriod = 'today' | 'week' | 'month';
@@ -24,9 +25,11 @@ export interface CafeSaleLine {
 }
 
 /**
- * Cafe statistics built from what the server has, for a chosen period:
- *  - direct sales: the shift items the cafe screen records (category Canteen, "بيع مباشر: …")
+ * Cafe statistics for a chosen period, all from the server:
+ *  - direct sales: GET /api/CafeSales/stats (the backend's sales table, added after the QA report)
  *  - session orders: the catering of workspace sessions and classroom sessions in the period
+ *    (the stats endpoint counts direct sales only)
+ *  - direct sales recorded before that endpoint existed, as shift lines "بيع مباشر: name ×qty"
  * Before, the figures came from this browser's memory only, so a refresh reset them to 0 and the
  * "today / week / month" switch changed nothing (QA).
  */
@@ -36,6 +39,10 @@ export class CafeSalesService {
   private readonly workspaceApi = inject(WorkspaceApiService);
   private readonly classroomApi = inject(ClassroomApiService);
   private readonly catering = inject(CateringService);
+  private readonly cafeSaleApi = inject(CafeSaleApiService);
+
+  /** the server's figures for direct sales in the period */
+  readonly serverStats = signal<CafeSalesStatsDto | null>(null);
 
   readonly lines = signal<CafeSaleLine[]>([]);
   readonly loading = signal(false);
@@ -112,8 +119,16 @@ export class CafeSalesService {
     const ws$ = sessionLines('session', this.workspaceApi.getSessions({ DateFrom: from, PageSize: 1000 }), (id) => this.workspaceApi.getCateringItems(id));
     const cls$ = sessionLines('room', this.classroomApi.getClassrooms({ DateFrom: from, PageSize: 1000 }), (id) => this.classroomApi.getCateringItems(id));
 
-    forkJoin([direct$, ws$, cls$]).subscribe({
-      next: ([a, b, c]) => {
+    // The server stores sale times in UTC: send the local period's start and end as UTC moments, so a sale
+    // just after local midnight lands on the right day and today is included up to now.
+    const [fy, fm, fd] = from.split('-').map(Number);
+    const fromUtc = new Date(fy, fm - 1, fd).toISOString();
+    const endOfToday = new Date(); endOfToday.setHours(23, 59, 59, 0);
+    const stats$ = this.cafeSaleApi.getStats(fromUtc, endOfToday.toISOString()).pipe(catchError(() => of(null)));
+
+    forkJoin([direct$, ws$, cls$, stats$]).subscribe({
+      next: ([a, b, c, st]) => {
+        this.serverStats.set(st);
         this.lines.set([...a, ...b, ...c].filter((l) => l.quantity > 0 && l.name));
         this.loading.set(false);
       },
@@ -122,16 +137,25 @@ export class CafeSalesService {
   }
 
   // ---- figures for the period ----
-  readonly totalRevenue = computed(() => +this.lines().reduce((s, l) => s + l.revenue, 0).toFixed(2));
-  readonly orderCount = computed(() => new Set(this.lines().map((l) => l.orderKey)).size);
+  readonly totalRevenue = computed(() => +(this.lines().reduce((s, l) => s + l.revenue, 0) + Number(this.serverStats()?.totalRevenue || 0)).toFixed(2));
+  readonly orderCount = computed(() => new Set(this.lines().map((l) => l.orderKey)).size + Number(this.serverStats()?.salesCount || 0));
   readonly avgOrderValue = computed(() => (this.orderCount() ? +(this.totalRevenue() / this.orderCount()).toFixed(2) : 0));
 
   readonly byProduct = computed(() => {
     const m = new Map<string, { name: string; category: string; qty: number; revenue: number }>();
-    for (const l of this.lines()) {
-      const k = l.name.trim().toLowerCase();
-      const e = m.get(k) || { name: l.name, category: l.category, qty: 0, revenue: 0 };
-      e.qty += l.quantity; e.revenue += l.revenue;
+    const products = this.catering.products();
+    const rows = [
+      ...this.lines().map((l) => ({ name: l.name, category: l.category, qty: l.quantity, revenue: l.revenue })),
+      ...(this.serverStats()?.byProduct || []).map((p) => {
+        const prod = products.find((x) => x.id === p.productId) || products.find((x) => x.name === p.productName);
+        return { name: p.productName || prod?.name || '', category: prod?.category || '', qty: Number(p.quantity || 0), revenue: Number(p.revenue || 0) };
+      }),
+    ].filter((r) => r.name && r.qty > 0);
+    for (const r of rows) {
+      const k = r.name.trim().toLowerCase();
+      const e = m.get(k) || { name: r.name, category: r.category, qty: 0, revenue: 0 };
+      if (!e.category && r.category) e.category = r.category;
+      e.qty += r.qty; e.revenue += r.revenue;
       m.set(k, e);
     }
     return [...m.values()].map((e) => ({ ...e, revenue: +e.revenue.toFixed(2) })).sort((a, b) => b.revenue - a.revenue);
@@ -139,7 +163,7 @@ export class CafeSalesService {
 
   readonly byCategory = computed(() => {
     const m = new Map<string, number>();
-    for (const l of this.lines()) m.set(l.category || '—', (m.get(l.category || '—') || 0) + l.revenue);
+    for (const p of this.byProduct()) m.set(p.category || '—', (m.get(p.category || '—') || 0) + p.revenue);
     return [...m.entries()].map(([category, amount]) => ({ category, amount: +amount.toFixed(2) })).sort((a, b) => b.amount - a.amount);
   });
 
@@ -147,9 +171,14 @@ export class CafeSalesService {
   readonly paymentBreakdown = computed(() => {
     const orders = new Map<string, number>();
     for (const l of this.lines()) orders.set(l.orderKey, l.payWay);
-    const total = orders.size;
     let cash = 0, wallet = 0, session = 0;
     for (const p of orders.values()) { if (p === 1) cash++; else if (p >= 2 && p <= 4) wallet++; else session++; }
+    // server direct sales by payment name: "Cash", "VodafoneCash", "InstaPay", "Fawry"
+    for (const p of this.serverStats()?.byPayment || []) {
+      const n = Number(p.salesCount || 0);
+      if (/^cash$/i.test(String(p.payWay)) || String(p.payWay) === '1') cash += n; else wallet += n;
+    }
+    const total = cash + wallet + session;
     const pct = (n: number) => (total ? Math.round((n / total) * 100) : 0);
     return { totalTxns: total, cashPercent: pct(cash), appPercent: pct(wallet), cardPercent: pct(session) };
   });

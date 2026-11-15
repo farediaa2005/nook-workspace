@@ -1,7 +1,8 @@
 import { LanguageService } from './language.service';
 import { Injectable, signal, computed, inject, Injector } from '@angular/core';
 import { Observable, catchError, of, map, tap, switchMap } from 'rxjs';
-import { ProductDto, CateringProduct, TopSellingProduct, CategoryRevenue, PaymentBreakdown, ProductStatus } from '../models/catering.model';
+import { ProductDto, CateringProduct, TopSellingProduct, CategoryRevenue, ProductStatus } from '../models/catering.model';
+import { CafeSaleApiService, CafeSaleDto, CafePayWay } from './api/cafe-sale-api.service';
 import { ProductApiService } from './api/product-api.service';
 import { AuthService } from './auth.service';
 import { WorkspaceService } from './workspace.service';
@@ -9,7 +10,6 @@ import { ClassroomService } from './classroom.service';
 import { ShiftService } from './shift.service';
 import { parseIsoToLocalDate, parseIsoToLocalDateObj } from '../utils/date-time.util';
 import { resolveImageUrl } from '../utils/image-url.util';
-import { extractApiErrorMessage } from '../utils/api-error.util';
 import { NotificationService } from './notification.service';
 
 const DEFAULT_CATEGORIES: { value: string; labelEn: string; labelAr: string }[] = [
@@ -116,6 +116,7 @@ interface CreateProductInput {
 export class CateringService {
   private langService = inject(LanguageService);
   private productApi = inject(ProductApiService);
+  private cafeSaleApi = inject(CafeSaleApiService);
   private authService = inject(AuthService);
   private injector = inject(Injector);
 
@@ -370,55 +371,6 @@ export class CateringService {
     } catch { }
 
     return sum;
-  });
-
-  // Internal manual POS payment accumulator
-  private _manualPaymentBreakdown = signal<PaymentBreakdown>({
-    cardPercent: 0,
-    appPercent: 0,
-    cashPercent: 0,
-    totalTxns: 0
-  });
-
-  // Dynamic Payment Breakdown computed directly from ShiftService canteen transactions + POS sales
-  readonly paymentBreakdown = computed<PaymentBreakdown>(() => {
-    let cashCount = 0;
-    let cardCount = 0;
-    let appCount = 0;
-    let totalTxns = 0;
-
-    try {
-      const ss = this.injector.get(ShiftService, null);
-      const current = ss?.currentShift();
-      if (current && current.transactions) {
-        const canteenTxns = current.transactions.filter(t => t.type === 'canteen');
-        for (const tx of canteenTxns) {
-          totalTxns++;
-          if (tx.paymentMethod === 'card') cardCount++;
-          else if (tx.paymentMethod === 'vodafone' || tx.paymentMethod === 'instapay' || tx.paymentMethod === 'app' || tx.paymentMethod === 'room_session') appCount++;
-          else cashCount++;
-        }
-      }
-    } catch { }
-
-    const manual = this._manualPaymentBreakdown();
-    if (manual.totalTxns > 0) {
-      totalTxns += manual.totalTxns;
-      cashCount += Math.round((manual.cashPercent / 100) * manual.totalTxns);
-      cardCount += Math.round((manual.cardPercent / 100) * manual.totalTxns);
-      appCount += Math.round((manual.appPercent / 100) * manual.totalTxns);
-    }
-
-    if (totalTxns === 0) {
-      return { totalTxns: 0, cashPercent: 0, cardPercent: 0, appPercent: 0 };
-    }
-
-    return {
-      totalTxns,
-      cashPercent: Math.round((cashCount / totalTxns) * 100),
-      cardPercent: Math.round((cardCount / totalTxns) * 100),
-      appPercent: Math.round((appCount / totalTxns) * 100)
-    };
   });
 
   constructor() {
@@ -840,94 +792,76 @@ export class CateringService {
   }
 
   /**
-   * Process POS sale and sync stock deduction directly with backend API.
+   * A direct cafe sale in one server call (POST /api/CafeSales): the server prices it, deducts the stock,
+   * adds the income to the open shift and returns the invoice. Before, the website sent a shift line and a
+   * full product update per item, so one could succeed without the other (backend change after the QA report).
    */
-  /** A direct sale whose shift record failed: tell the cashier (the money is not on the server's shift). */
-  notifySaleNotRecorded(err: unknown): void {
-    this.injector.get<any>(NotificationService as any, null)?.error?.(
-      this.langService.tf('catSaleNotRecorded', { error: extractApiErrorMessage(err, this.langService.t().connectionErrorFallback) })
+  recordDirectSale(items: { product: CateringProduct; quantity: number }[], payWay: CafePayWay): Observable<CafeSaleDto> {
+    return this.cafeSaleApi.createSale({
+      payWay,
+      note: 'بيع مباشر',
+      items: items.map(i => ({ productId: i.product.id, quantity: i.quantity })),
+    }).pipe(
+      tap((sale) => {
+        const sold = new Map((sale?.items || []).map(i => [i.productId, i.quantity]));
+        this.applyLocalStockChange(sold.size ? sold : new Map(items.map(i => [i.product.id, i.quantity])));
+        // read the exact stock back from the server
+        this.syncWithBackend().subscribe({ error: () => { /* the local values above stay until the next load */ } });
+      })
     );
   }
 
-  processPosSale(sale: {
-    items: { product: CateringProduct; quantity: number; unitPrice: number; totalPrice: number }[];
-    paymentMethod: 'cash' | 'card' | 'app';
-    total: number;
-    /** false when the items are added to a session: the session catering API already deducts stock */
-    deductStockOnServer?: boolean;
-  }): void {
-    // 1. Sync quantity reduction with backend for each item (standalone sales only)
-    for (const item of (sale.deductStockOnServer === false ? [] : sale.items)) {
-      const current = this.productsState().find(p => p.id === item.product.id);
-      if (current) {
-        // The server has no "decrease stock" call, only "set product". Read its live quantity first so a sale on
-        // another device (or a stale list here) is not overwritten, and send the category too: a PUT without it
-        // cleared the product's category (QA: the product jumped to the default category after one sale).
-        this.productApi.getProduct(current.id).pipe(
-          switchMap((live) => this.productApi.updateProduct(current.id, {
-            Name: live?.name || current.name,
-            PiecePrice: live?.piecePrice ?? current.sellingPrice,
-            Cost: live?.cost ?? current.costPrice,
-            Quantity: Math.max(0, Number(live?.quantity ?? current.stock) - item.quantity),
-            SerialNo: live?.serialNo || current.barcode || undefined,
-            ImageUrl: live?.imageUrl || current.image || undefined,
-            ExpireDate: live?.expireDate || (current.expirationDate && current.expirationDate !== 'N/A' ? current.expirationDate : undefined),
-            Category: live?.category || current.category || undefined
-          }))
-        ).subscribe({
-          error: (err) => {
-            this.injector.get<any>(NotificationService as any, null)?.error?.(this.langService.tf('catStockSyncFailed', { name: current.name, error: extractApiErrorMessage(err, this.langService.t().connectionErrorFallback) }));
-            this.syncWithBackend().subscribe({ error: () => { /* best effort: a failure here is ignored on purpose */ } });
-          }
-        });
-      }
-    }
+  /**
+   * Change a product's stock only (restock / count / damaged), through POST /api/Products/{id}/adjust-stock.
+   * change > 0 adds, change < 0 removes; the server refuses to go below zero.
+   */
+  adjustProductStock(id: string, change: number, reason: string): Observable<ProductDto> {
+    return this.productApi.adjustStock(id, change, reason).pipe(
+      tap((dto) => {
+        const qty = Number(dto?.quantity);
+        this.productsState.update(list => list.map(p => {
+          if (p.id !== id) return p;
+          const stock = isFinite(qty) ? qty : Math.max(0, p.stock + change);
+          return { ...p, stock, status: this.stockStatus(p, stock) };
+        }));
+        this.triggerLiveAlertsEvaluation();
+      })
+    );
+  }
 
-    // 2. Update local signals
-    this.productsState.update(list => {
-      return list.map(prod => {
-        const found = sale.items.find(i => i.product.id === prod.id);
-        if (!found) return prod;
+  /**
+   * Save a product edit without overwriting stock sold meanwhile: the product is saved with the server's
+   * live quantity, and the stock change the user typed is sent as an adjustment (adjust-stock).
+   */
+  saveProductEdit(updated: CateringProduct, stockDelta: number, reason: string): Observable<CateringProduct> {
+    return this.productApi.getProduct(updated.id).pipe(
+      catchError(() => of(null)),
+      switchMap((live) => this.updateProduct({ ...updated, stock: live ? Number(live.quantity) : updated.stock - stockDelta })),
+      switchMap((saved) => (stockDelta ? this.adjustProductStock(saved.id, stockDelta, reason).pipe(map(() => saved)) : of(saved))),
+    );
+  }
 
-        const newStock = Math.max(0, prod.stock - found.quantity);
-        const newSoldCount = (prod.soldCount || 0) + found.quantity;
-        const newTotalRevenue = (prod.totalRevenue || 0) + found.totalPrice;
-        const reorder = prod.reorderLevel !== undefined ? prod.reorderLevel : 10;
+  /**
+   * Items added to a session: the session catering API deducts the stock on the server, so only this
+   * page's figures are updated here.
+   */
+  processPosSale(sale: { items: { product: CateringProduct; quantity: number }[] }): void {
+    this.applyLocalStockChange(new Map(sale.items.map(i => [i.product.id, i.quantity])));
+  }
 
-        let status: ProductStatus = prod.status;
-        if (newStock === 0) {
-          status = 'low_stock';
-        } else if (newStock <= reorder) {
-          status = 'low_stock';
-        }
+  private stockStatus(prod: CateringProduct, stock: number): ProductStatus {
+    const reorder = prod.reorderLevel !== undefined ? prod.reorderLevel : 10;
+    if (stock <= reorder) return 'low_stock';
+    return prod.status === 'low_stock' ? 'healthy' : prod.status;
+  }
 
-        return {
-          ...prod,
-          stock: newStock,
-          soldCount: newSoldCount,
-          totalRevenue: newTotalRevenue,
-          status
-        };
-      });
-    });
+  private applyLocalStockChange(sold: Map<string, number>): void {
+    this.productsState.update(list => list.map(prod => {
+      const q = sold.get(prod.id);
+      if (!q) return prod;
+      const stock = Math.max(0, prod.stock - q);
+      return { ...prod, stock, soldCount: (prod.soldCount || 0) + q, status: this.stockStatus(prod, stock) };
+    }));
     this.triggerLiveAlertsEvaluation();
-
-    // 3. Update manual payment breakdown statistics
-    this._manualPaymentBreakdown.update(pb => {
-      const totalTxns = pb.totalTxns + 1;
-      let cash = pb.cashPercent;
-      let card = pb.cardPercent;
-      let app = pb.appPercent;
-      if (sale.paymentMethod === 'cash') cash++;
-      else if (sale.paymentMethod === 'card') card++;
-      else if (sale.paymentMethod === 'app') app++;
-
-      return {
-        totalTxns,
-        cashPercent: totalTxns > 0 ? Math.round((cash / totalTxns) * 100) : 0,
-        cardPercent: totalTxns > 0 ? Math.round((card / totalTxns) * 100) : 0,
-        appPercent: totalTxns > 0 ? Math.round((app / totalTxns) * 100) : 0
-      };
-    });
   }
 }

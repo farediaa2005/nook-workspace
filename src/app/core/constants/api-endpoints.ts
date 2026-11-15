@@ -191,6 +191,13 @@ export const API_ENDPOINTS = {
     BY_ID: (id: string) => `/api/Products/${id}`,
     IMAGE: (id: string) => `/api/Products/${id}/image`,
     CATEGORIES: '/api/Products/categories',
+    ADJUST_STOCK: (id: string) => `/api/Products/${id}/adjust-stock`,
+  },
+
+  CAFE_SALES: {
+    LIST: '/api/CafeSales',
+    BY_ID: (id: string) => `/api/CafeSales/${id}`,
+    STATS: '/api/CafeSales/stats',
   },
 
   RESERVATIONS: {

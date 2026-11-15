@@ -188,6 +188,19 @@
                   <div class="actions-group-inline">
                     <button
                       type="button"
+                      class="btn-action-edit btn-action-stock"
+                      (click)="openStockModal(prod)"
+                      [title]="t().stockAdjustTitle"
+                      [attr.aria-label]="t().stockAdjustTitle"
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                        <line x1="12" y1="8" x2="12" y2="16"></line>
+                        <line x1="8" y1="12" x2="16" y2="12"></line>
+                      </svg>
+                    </button>
+                    <button
+                      type="button"
                       class="btn-action-edit"
                       (click)="openEditModal(prod)"
                       [title]="t().editProduct"
@@ -457,6 +470,49 @@
             <app-primary-button type="submit" [text]="t().saveChanges" [disabled]="!editName().trim()"><svg icon viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="width: 16px; height: 16px;">
                 <polyline points="20 6 9 17 4 12"></polyline>
               </svg></app-primary-button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  <!-- Stock adjustment: restock / count / damaged / correction (POST /api/Products/{id}/adjust-stock) -->
+  @if (stockTarget(); as sp) {
+    <div class="modal-backdrop" (click)="stockTarget.set(null)" [class.modal-backdrop--rtl]="isArabic()" role="presentation">
+      <div class="modal-card stock-dialog" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" [attr.aria-label]="t().stockAdjustTitle">
+        <div class="modal-header">
+          <div class="header-titles-box">
+            <span class="header-category-tag">{{ sp.name }}</span>
+            <h2 class="modal-title">{{ t().stockAdjustTitle }}</h2>
+          </div>
+          <button type="button" class="btn-close-circle" (click)="stockTarget.set(null)" [attr.aria-label]="t().cancel" [title]="t().cancel">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+        <form class="modal-form" (submit)="saveStockAdjustment(); $event.preventDefault()">
+          <div class="form-field-group">
+            <span class="form-label">{{ t().stockReasonLabel }}</span>
+            <div class="stock-reasons">
+              @for (r of stockReasons; track r) {
+                <button type="button" class="stock-chip" [class.stock-chip--active]="stockReason() === r" (click)="setStockReason(r)">{{ stockReasonLabel(r) }}</button>
+              }
+            </div>
+          </div>
+          <div class="form-field-group">
+            <label for="stock-amount" class="form-label">{{ t().stockAmountLabel }}</label>
+            <div class="stock-amount-row">
+              <div class="stock-dir" role="radiogroup">
+                <button type="button" class="stock-chip" role="radio" [attr.aria-checked]="stockDirection() === 1" [class.stock-chip--active]="stockDirection() === 1" (click)="stockDirection.set(1)">{{ t().stockAdd }}</button>
+                <button type="button" class="stock-chip" role="radio" [attr.aria-checked]="stockDirection() === -1" [class.stock-chip--active]="stockDirection() === -1" (click)="stockDirection.set(-1)">{{ t().stockRemove }}</button>
+              </div>
+              <input id="stock-amount" type="number" min="1" step="1" class="form-control-input" [ngModel]="stockAmount()" (ngModelChange)="stockAmount.set($event)" name="stockAmount" />
+            </div>
+          </div>
+          <p class="stock-preview">{{ langService.tf('stockPreview', { now: sp.stock, after: stockAfter() }) }}</p>
+          @if (stockError()) { <p class="stock-error" role="alert">{{ stockError() }}</p> }
+          <div class="modal-footer">
+            <app-primary-button variant="secondary" [text]="t().cancel" (clicked)="stockTarget.set(null)"></app-primary-button>
+            <app-primary-button type="submit" [text]="t().save" [disabled]="!stockAmount() || stockSaving() || stockAfter() < 0"></app-primary-button>
           </div>
         </form>
       </div>

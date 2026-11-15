@@ -1,6 +1,6 @@
 /**
- * A direct cafe sale is stored on the server as one shift item (the server has no sale endpoint).
- * Its description lists the products in a fixed format so the cafe statistics can read them back:
+ * Direct cafe sales recorded before POST /api/CafeSales existed were stored as one shift line each,
+ * listing the products in a fixed format. The cafe statistics still read those older lines back:
  *   "بيع مباشر: قهوة تركي ×4 | كرواسون ×1"
  */
 export const CAFE_SALE_MARKER = 'بيع مباشر:';
@@ -8,10 +8,6 @@ export const CAFE_SALE_MARKER = 'بيع مباشر:';
 export interface CafeSaleItem {
   name: string;
   quantity: number;
-}
-
-export function formatCafeSaleDescription(items: CafeSaleItem[]): string {
-  return `${CAFE_SALE_MARKER} ${items.map((i) => `${i.name.replace(/[|×]/g, ' ').trim()} ×${i.quantity}`).join(' | ')}`;
 }
 
 /** The products of a direct cafe sale, or [] when the description is not one. */

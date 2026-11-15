@@ -6,7 +6,8 @@ import { ApiResponse, extractData } from '../../models/api-response.model';
 import {
   PricingPlanDto,
   CreatePricingPlanDto,
-  UpdatePricingPlanDto
+  UpdatePricingPlanDto,
+  PricingSuggestionDto
 } from '../../models/pricing-plan.model';
 
 @Injectable({
@@ -26,6 +27,14 @@ export class PricingPlanApiService extends BaseApiService {
         return (res.data as { items: PricingPlanDto[] })?.items ?? [];
       })
     );
+  }
+
+  /**
+   * The server's price for a stay — GET /api/PricingPlans/suggestion?roomId&scope&hours.
+   * scope 1 = workspace, 2 = classroom. Returns the tier, the overage and a ready breakdown text.
+   */
+  getSuggestion(roomId: string, scope: 1 | 2, hours: number): Observable<PricingSuggestionDto> {
+    return this.get<ApiResponse<PricingSuggestionDto>>(API_ENDPOINTS.PRICING_PLANS.SUGGESTION, { roomId, scope, hours }).pipe(map(extractData));
   }
 
   /** Create pricing plan */

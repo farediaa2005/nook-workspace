@@ -111,13 +111,6 @@ export interface CategoryRevenue {
   percentage: number;
 }
 
-export interface PaymentBreakdown {
-  cardPercent: number;
-  appPercent: number;
-  cashPercent: number;
-  totalTxns: number;
-}
-
 export interface PosCartItem {
   product: CateringProduct;
   quantity: number;

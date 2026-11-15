@@ -1150,6 +1150,9 @@
                   <span>{{ t().invalidTimeRangeNotice }}</span>
                 </div>
                 }
+                @if (crossesMidnight()) {
+                <p class="summary-hint summary-hint-info" style="margin-top: 8px;">{{ t().timeAlertCrossMidnight }}</p>
+                }
               </div>
 
               <!-- Card 3: Package & Payment Option (Exact Classroom Structure & Design) -->

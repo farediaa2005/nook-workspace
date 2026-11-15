@@ -1227,3 +1227,16 @@
   margin: 0 auto 12px;
 }
 
+
+/* Stock adjustment window */
+.stock-dialog { max-width: 460px; }
+.stock-reasons, .stock-dir { display: flex; flex-wrap: wrap; gap: 6px; }
+.stock-amount-row { display: flex; gap: 10px; align-items: center; }
+.stock-amount-row .form-control-input { flex: 1; min-width: 0; }
+.stock-chip {
+  padding: 7px 12px; border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--surface);
+  color: var(--text-secondary); font-size: var(--fs-ui); font-weight: 700; cursor: pointer; white-space: nowrap;
+}
+.stock-chip--active { border-color: var(--primary); color: var(--primary); background: color-mix(in srgb, var(--primary) 12%, transparent); }
+.stock-preview { margin: 4px 0 0; color: var(--text-secondary); font-size: var(--fs-ui); font-weight: 600; }
+.stock-error { margin: 4px 0 0; color: var(--danger-strong); font-size: var(--fs-ui); font-weight: 600; }

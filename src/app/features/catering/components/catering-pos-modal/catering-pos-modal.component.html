@@ -419,11 +419,22 @@
               }
             </button>
           } @else {
-            <!-- Direct Cash Sale Button (Standalone POS) -->
+            <!-- How the direct sale is paid (the server records it with the sale) -->
+            <div class="pos-payway" role="radiogroup" [attr.aria-label]="t().paymentMethod">
+              @for (p of payWays; track p.value) {
+                <button type="button" class="pos-payway-btn" role="radio" [attr.aria-checked]="payWay() === p.value"
+                  [class.pos-payway-btn--active]="payWay() === p.value" [disabled]="isSuccessState() || isSubmitting()"
+                  (click)="payWay.set(p.value)">{{ t()[p.key] }}</button>
+              }
+            </div>
+            @if (saleError()) {
+              <p class="pos-sale-error" role="alert">{{ saleError() }}</p>
+            }
+            <!-- Direct Sale Button (Standalone POS) -->
             <button
               type="button"
               class="btn-direct-cash-sale"
-              [disabled]="cartItems().length === 0 || isSuccessState()"
+              [disabled]="cartItems().length === 0 || isSuccessState() || isSubmitting()"
               (click)="completeCashSale()"
             >
               @if (isSuccessState()) {
@@ -434,7 +445,7 @@
                   <circle cx="12" cy="12" r="2"></circle>
                   <path d="M6 12h.01M18 12h.01"></path>
                 </svg>
-                <span>{{ t().directCashSale }}</span>
+                <span>{{ isSubmitting() ? t().catSaleSending : (payWay() === 1 ? t().directCashSale : t().catCompleteSale) }}</span>
               }
             </button>
           }
