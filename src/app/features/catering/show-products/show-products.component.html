@@ -76,8 +76,8 @@
             <th class="th-num">{{ t().thSellingPrice }}</th>
             <th class="th-num">{{ t().thCostPrice }}</th>
             <th class="th-num">{{ t().thStock }}</th>
-            <th class="th-num">{{ t().thSales }}</th>
-            <th class="th-num">{{ t().thRevenue }}</th>
+            <th class="th-num">{{ t().thSales }} <span class="th-period">({{ t().thisMonth }})</span></th>
+            <th class="th-num">{{ t().thRevenue }} <span class="th-period">({{ t().thisMonth }})</span></th>
             <th class="th-center">{{ t().thExpiration }}</th>
             <th class="th-center">{{ t().thStatus }}</th>
             <th class="th-actions">{{ t().thActions }}</th>
@@ -143,12 +143,12 @@
 
                 <!-- Sales Count -->
                 <td class="td-num">
-                  <span class="sales-count-pill">{{ prod.soldCount || 0 }} {{ t().unitsLabel }}</span>
+                  <span class="sales-count-pill">{{ salesFor(prod.name).qty }} {{ t().unitsLabel }}</span>
                 </td>
 
                 <!-- Total Revenue -->
                 <td class="td-num">
-                  <strong class="revenue-val">{{ (prod.totalRevenue || ((prod.soldCount || 0) * prod.sellingPrice)).toFixed(2) }} {{ t().currency }}</strong>
+                  <strong class="revenue-val">{{ salesFor(prod.name).revenue.toFixed(2) }} {{ t().currency }}</strong>
                 </td>
 
                 <!-- Expiration -->
@@ -257,7 +257,7 @@
   <!-- Modal 3: POS Nook Canteen Terminal -->
   @if (isPosModalOpen()) {
     <app-catering-pos-modal
-      (closed)="closePosModal()"
+      (closed)="closePosModal()" (saleCompleted)="onSaleCompleted()"
     ></app-catering-pos-modal>
   }
 

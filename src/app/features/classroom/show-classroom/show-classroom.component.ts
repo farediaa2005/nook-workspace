@@ -10,7 +10,7 @@ import { ShiftService } from '../../../core/services/shift.service';
 import { CouponApiService } from '../../../core/services/api/coupon-api.service';
 import { isCouponExhausted, isCouponExpired } from '../../../core/models/coupon.model';
 import { PackageItem, PackageMemberOption } from '../../../core/models/package.model';
-import { ClassroomCard, PaymentMethod, ClassroomCoupon } from '../../../core/models/classroom.model';
+import { ClassroomCard, PaymentMethod, ClassroomCoupon, AdminReservation } from '../../../core/models/classroom.model';
 import { PrimaryButtonComponent } from '../../../shared/components/primary-button/primary-button.component';
 import { DateFilterDropdownComponent, DateFilterOption } from '../../../shared/components/date-filter-dropdown/date-filter-dropdown.component';
 import { CustomSelectComponent, SelectOption } from '../../../shared/components/custom-select/custom-select.component';
@@ -22,6 +22,7 @@ import { AuthService } from '../../../core/services/auth.service';
 import { InvoiceData } from '../../../core/models/invoice.model';
 import { isSelfReservation } from '../../../core/utils/reservation-conflict.util';
 import { RoomPricingService } from '../../../core/services/room-pricing.service';
+import { roomAvailability } from '../../../core/services/room-availability';
 import { extractApiErrorMessage } from '../../../core/utils/api-error.util';
 import {
   normalizeArabicDigits,
@@ -257,6 +258,89 @@ export class ShowClassroomComponent implements OnInit, OnDestroy {
           this.bookingHourlyRate.set(rooms[0].hourlyRate);
         }
       }
+    });
+  }
+
+  /** Live answer of the server for every room at the chosen date and time (QA: the badge was fixed text). */
+  roomAvail = roomAvailability(() => {
+    if (!this.isBookingModalOpen()) return null;
+    const editingId = this.editingCardId();
+    const editing = editingId ? this.classroomService.cards().find(c => c.id === editingId) : null;
+    return {
+      roomIds: this.selectableRooms().map(r => r.id),
+      date: this.bookingDate(),
+      start: this.bookingStartTime(),
+      end: this.bookingEndTime(),
+      excludeReservationId: editing?.reservationId || null,
+    };
+  });
+  selectedRoomAvail = computed(() => this.roomAvail()[this.selectedRoomId()]?.state || 'unknown');
+  isRoomBookedAtTime(roomId: string): boolean {
+    return this.roomAvail()[roomId]?.state === 'busy';
+  }
+
+  private minutesNow(): number {
+    const d = new Date();
+    return d.getHours() * 60 + d.getMinutes();
+  }
+  nowMins = signal(this.minutesNow());
+
+  /**
+   * Reservations whose time has come today but no session was started for them, by room.
+   * QA: the board showed such a room as empty ("book it"), so staff did not know it was reserved now.
+   */
+  dueReservationByRoom = computed(() => {
+    const today = this.todayDate();
+    const now = this.nowMins();
+    const baseId = (id?: string | null) => (id || '').split('_')[0].trim().toLowerCase();
+    const started = new Set(
+      this.classroomService.cards()
+        .filter(c => c.status === 'active' && c.reservationId)
+        .map(c => baseId(c.reservationId)),
+    );
+    const toMins = (t: string) => {
+      const [h, m] = (t || '').split(':').map(Number);
+      return (isNaN(h) ? 0 : h) * 60 + (isNaN(m) ? 0 : m);
+    };
+    const out = new Map<string, AdminReservation>();
+    for (const r of this.classroomService.reservations() || []) {
+      if (r.isClassroomSession || r.status === 'cancelled' || r.status === 'completed' || r.isCheckedOut) continue;
+      const day = (r.occurrenceDate || (r.date === 'Today' ? today : r.date) || '').slice(0, 10);
+      if (day !== today) continue;
+      const s = toMins(r.startTime), e = toMins(r.endTime);
+      if (!(now >= s && now < e)) continue;
+      if (started.has(baseId(r.reservationId || r.id))) continue;
+      for (const k of [r.roomId, r.roomName, r.classroom]) if (k) out.set(k.trim().toLowerCase(), r);
+    }
+    return out;
+  });
+
+  dueReservationFor(card: { roomId?: string; name: string }): AdminReservation | null {
+    const m = this.dueReservationByRoom();
+    return m.get((card.roomId || '').toLowerCase()) || m.get((card.name || '').trim().toLowerCase()) || null;
+  }
+
+  isStartingDue = signal<string | null>(null);
+
+  /** Start the classroom session of a reservation that is due now, straight from the board. */
+  startDueReservation(res: AdminReservation): void {
+    if (!this.shiftService.guardActiveShift(this.t().resStartSession)) return;
+    const id = (res.reservationId || res.id).split('_')[0];
+    this.isStartingDue.set(id);
+    this.classroomService.createClassroomFromReservation(id, {
+      date: new Date(res.occurrenceDate || this.todayDate()).toISOString(),
+      expectedAttendees: res.capacity || 20,
+      note: `بدء جلسة من حجز ${res.classroom} - ${res.instructor}`,
+    }).subscribe({
+      next: () => {
+        this.isStartingDue.set(null);
+        this.workspaceService.showToast(this.langService.tf('respClassroomSessionStartedFor', { classroom: res.classroom }), 'success');
+        this.classroomService.syncWithBackend();
+      },
+      error: (err) => {
+        this.isStartingDue.set(null);
+        this.workspaceService.showToast(extractApiErrorMessage(err, this.t().resFailedToStartSession), 'error');
+      },
     });
   }
 
@@ -534,6 +618,7 @@ export class ShowClassroomComponent implements OnInit, OnDestroy {
     this.refreshLiveStatus();
     this.timerHandle = setInterval(() => {
       this.refreshLiveStatus();
+      this.nowMins.set(this.minutesNow());
     }, 5000);
 
     // Watch query parameter to auto-open edit modal or checkout modal when redirected from reservations calendar
@@ -550,12 +635,22 @@ export class ShowClassroomComponent implements OnInit, OnDestroy {
 
       const checkoutId = params['checkout'];
       if (checkoutId) {
-        const card = this.classroomService.getCardById(checkoutId);
-        if (card) {
-          setTimeout(() => {
+        // Coming from the reservations page: the sessions may still be loading, so wait for the card
+        // (QA BUG-010: the board opened and nothing happened), and go back there when the checkout closes.
+        this.returnAfterCheckout = params['returnTo'] === 'reservation';
+        let tries = 0;
+        const tryOpen = () => {
+          const card = this.classroomService.getCardById(checkoutId);
+          if (card) {
             this.openCheckoutModal(card);
-          }, 100);
-        }
+          } else if (++tries < 20) {
+            setTimeout(tryOpen, 300);
+          } else {
+            this.workspaceService.showToast(this.t().clsCheckoutSessionNotFound, 'error');
+            this.returnAfterCheckout = false;
+          }
+        };
+        setTimeout(tryOpen, 100);
       }
 
       const openBooking = params['openBooking'] || params['book'] || params['new'];
@@ -1412,7 +1507,7 @@ export class ShowClassroomComponent implements OnInit, OnDestroy {
     const hasTimes = !!this.bookingStartTime() && !!this.bookingEndTime();
     const validRange = this.isTimeRangeValid() && this.bookingDurationHours() > 0;
     const notBlacklisted = !this.isCurrentInstructorBlacklisted();
-    const noOverlap = !this.hasBookingOverlap();
+    const noOverlap = !this.hasBookingOverlap() && this.selectedRoomAvail() !== 'busy';
     return hasInstructor && hasActivity && hasDate && hasHourlyRate && hasTimes && validRange && notBlacklisted && noOverlap;
   });
 
@@ -1506,7 +1601,7 @@ export class ShowClassroomComponent implements OnInit, OnDestroy {
       return;
     }
 
-    if (this.hasBookingOverlap()) {
+    if (this.hasBookingOverlap() || this.selectedRoomAvail() === 'busy') {
       const msg = this.t().clsTimeSlotOverlapsWithAnother;
       this.bookingFormErrorMessage.set(msg);
       this.workspaceService.showToast(msg, 'error');
@@ -1945,11 +2040,18 @@ export class ShowClassroomComponent implements OnInit, OnDestroy {
     document.body.style.overflow = 'hidden';
   }
 
+  /** set when the checkout was opened from the reservations page: return there when it closes */
+  private returnAfterCheckout = false;
+
   closeCheckoutModal(): void {
     this.isCheckoutModalOpen.set(false);
     this.activeCheckoutCard.set(null);
     this.classroomService.setActiveCheckoutCard(null);
     document.body.style.overflow = '';
+    if (this.returnAfterCheckout) {
+      this.returnAfterCheckout = false;
+      setTimeout(() => this.router.navigate(['/classroom/reservation']), 600);
+    }
   }
 
   onAddCatering(card: ClassroomCard): void {

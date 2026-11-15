@@ -4184,3 +4184,18 @@ tr.row--menu-open .col-actions {
   .timeline-room-badge-cell { padding: 4px 6px; }
   .corner-month-label { font-size: var(--fs-2xs); }
 }
+
+/* QA: a tag on every booking that is running now, and on reservations whose time came but were not started */
+.res-block-chip {
+  align-self: flex-start;
+  font-size: var(--fs-2xs);
+  font-weight: 800;
+  line-height: 1.4;
+  padding: 0 6px;
+  border-radius: var(--radius-2xs);
+  white-space: nowrap;
+}
+.res-block-chip--live { background: var(--danger-strong); color: var(--on-color); }
+.res-block-chip--due { background: var(--warning); color: var(--on-color); }
+.timeline-res-block--live { box-shadow: 0 0 0 2px var(--danger-strong); }
+.timeline-res-block--due { box-shadow: 0 0 0 2px var(--warning); }

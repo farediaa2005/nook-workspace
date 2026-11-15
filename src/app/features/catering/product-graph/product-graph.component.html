@@ -86,7 +86,7 @@
       <div class="metric-card__body">
         <h2 class="metric-card__value metric-card__value--title">{{ isArabic() ? (popularItem().nameAr || popularItem().name) : popularItem().name }}</h2>
         <div class="metric-card__subtext">
-          <span>{{ popularItem().unitsSold }} {{ t().unitsSoldToday }}</span>
+          <span>{{ popularItem().unitsSold }} {{ t().cafeUnitsSoldPeriod }}</span>
         </div>
       </div>
     </div>
@@ -234,7 +234,7 @@
           <div class="legend-row">
             <div class="legend-dot-label">
               <span class="dot dot--card"></span>
-              <span class="legend-name">{{ t().cardPayment }}</span>
+              <span class="legend-name">{{ t().cafePaidWithSession }}</span>
             </div>
             <strong class="legend-percent">{{ paymentBreakdown().cardPercent }}%</strong>
           </div>
@@ -242,7 +242,7 @@
           <div class="legend-row">
             <div class="legend-dot-label">
               <span class="dot dot--app"></span>
-              <span class="legend-name">{{ t().appPayment }}</span>
+              <span class="legend-name">{{ t().cafePaidWallets }}</span>
             </div>
             <strong class="legend-percent">{{ paymentBreakdown().appPercent }}%</strong>
           </div>
@@ -353,7 +353,7 @@
   <!-- POS Canteen Modal -->
   @if (isPosModalOpen()) {
     <app-catering-pos-modal
-      (closed)="closePosModal()"
+      (closed)="closePosModal()" (saleCompleted)="onSaleCompleted()"
     ></app-catering-pos-modal>
   }
 </div>

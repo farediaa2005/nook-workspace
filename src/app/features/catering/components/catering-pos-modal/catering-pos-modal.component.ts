@@ -1,3 +1,4 @@
+import { formatCafeSaleDescription } from '../../../../core/utils/cafe-sale.util';
 import { Component, ElementRef, computed, inject, input, output, signal, viewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -269,21 +270,25 @@ export class CateringPosModalComponent {
 
     const total = this.cartTotal();
     const items = this.cartItems();
-    const itemsSummary = items.map(i => `${i.product.name} (x${i.quantity})`).join(', ');
 
-    // 1. Deduct stock and update catering analytics
+    // 1. Deduct stock (server) and update the cafe figures on this page
     this.cateringService.processPosSale({
       items,
       paymentMethod: 'cash',
       total
     });
 
-    // 2. Record on the active shift of the cashier!
-    this.shiftService.recordTransaction({
-      type: 'canteen',
+    // 2. Record the sale on the server's shift as cafe income. Before, it was only added in this browser,
+    //    so a refresh lost the money, the sales count and the revenue (QA). The description keeps a fixed
+    //    "name ×qty" format that the cafe statistics read back (CafeSalesService).
+    this.shiftService.addManualShiftItem({
       amount: total,
+      type: 'revenue',
       paymentMethod: 'cash',
-      details: `مبيعات كافيتريا نقدية: ${itemsSummary}`
+      category: 'canteen',
+      description: formatCafeSaleDescription(items.map(i => ({ name: i.product.name, quantity: i.quantity }))),
+    }).subscribe({
+      error: (err) => this.cateringService.notifySaleNotRecorded(err),
     });
 
     this.successMessage.set(this.t().saleSuccessShift);

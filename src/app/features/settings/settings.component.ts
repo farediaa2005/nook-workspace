@@ -33,7 +33,7 @@ import { CustomSelectComponent, SelectOption } from '../../shared/components/cus
   styleUrl: './settings.component.css'
 })
 export class SettingsComponent implements OnInit {
-  private langService = inject(LanguageService);
+  protected langService = inject(LanguageService);
   protected settingsService = inject(SettingsService);
   private authService = inject(AuthService);
   private cdr = inject(ChangeDetectorRef);
@@ -335,7 +335,11 @@ export class SettingsComponent implements OnInit {
     } else {
       const id = this.editingTierId();
       if (id) {
+        // keep the tier's room and its overage rate: before, editing a tier sent neither, so the room
+        // was dropped and the overage went back to 15
+        const current = existingTiers.find(t => t.id === id);
         this.settingsService.updatePricingTier({
+          ...current,
           id,
           fromHours: from,
           toHours: to,
@@ -347,6 +351,21 @@ export class SettingsComponent implements OnInit {
     }
 
     this.isTierModalOpen.set(false);
+  }
+
+  /** The last tier: past its hours every extra hour is charged at its overage rate (QA: this rule was hidden). */
+  overageTier = computed(() => {
+    const tiers = this.pricingTiers();
+    return tiers.length ? [...tiers].sort((a, b) => a.toHours - b.toHours)[tiers.length - 1] : null;
+  });
+  overageDraft = signal<number | null>(null);
+
+  saveOverageRate(): void {
+    const tier = this.overageTier();
+    const v = Number(this.overageDraft());
+    if (!tier || !isFinite(v) || v < 0) return;
+    this.settingsService.updatePricingTier({ ...tier, overageRate: v });
+    this.overageDraft.set(null);
   }
 
   deleteTier(id: string): void {

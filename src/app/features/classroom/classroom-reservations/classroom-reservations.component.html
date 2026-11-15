@@ -168,7 +168,6 @@
                  [style.left.px]="isArabic() ? null : currentTimeLeftPx()"
                  [style.right.px]="isArabic() ? currentTimeLeftPx() : null">
               <span class="marker-dot"></span>
-              <span class="marker-pill">{{ t().resNow }}</span>
             </div>
             }
 
@@ -189,6 +188,8 @@
             <div class="timeline-blocks-layer">
               @for (block of gridBlocks(); track block.reservation.id + '-' + block.reservation.activity) {
               <div class="timeline-res-block res-theme--{{ block.reservation.colorTheme }}"
+                [class.timeline-res-block--live]="block.reservation.status === 'active'"
+                [class.timeline-res-block--due]="block.reservation.status === 'due'"
                 [style.top.px]="block.topPx"
                 [style.height.px]="block.heightPx"
                 [style.left]="block.leftStyle"
@@ -200,6 +201,12 @@
                 [attr.aria-label]="block.reservation.activity + ' by ' + block.reservation.instructor">
                 
                 <div class="res-block-info">
+                  <!-- QA: every booking running now carries its own tag (before, one "now" label sat on the first row only) -->
+                  @if (block.reservation.status === 'active') {
+                    <span class="res-block-chip res-block-chip--live">{{ t().resNow }}</span>
+                  } @else if (block.reservation.status === 'due') {
+                    <span class="res-block-chip res-block-chip--due">{{ t().resNotStartedShort }}</span>
+                  }
                   <span class="res-block-activity">{{ block.reservation.activity }}</span>
                   @if (block.durationMinutes >= 60) {
                     <span class="res-block-instructor">{{ block.reservation.instructor }}</span>
@@ -260,6 +267,8 @@
             <td class="col-status">
               @if (res.status === 'active') {
               <app-status-badge tone="success" [text]="t().resInSession"></app-status-badge>
+              } @else if (res.status === 'due') {
+              <app-status-badge tone="warning" [text]="t().resDueNotStarted"></app-status-badge>
               } @else if (res.status === 'upcoming') {
               <app-status-badge tone="primary" [text]="t().resUpcoming"></app-status-badge>
               } @else if (res.status === 'completed') {
@@ -292,7 +301,7 @@
                   [style.left]="actionMenuPosition().left !== undefined ? (actionMenuPosition().left + 'px') : 'auto'"
                   [style.right]="actionMenuPosition().right !== undefined ? (actionMenuPosition().right + 'px') : 'auto'"
                   [style.transform-origin]="actionMenuPosition().transformOrigin || 'top right'">
-                  @if (res.status === 'active' || (res.isClassroomSession && res.status !== 'completed' && res.status !== 'cancelled')) {
+                  @if (res.isClassroomSession && res.status === 'active') {
                   <button type="button" class="action-menu-btn action-menu-btn--checkout"
                     (click)="onCheckoutReservation(res); closeActionMenu()">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
@@ -486,7 +495,8 @@
           <div class="room-select-grid">
             @for (r of rooms(); track r.id) {
             <div class="room-thumb-card" [class.room-thumb-card--active]="resRoomName() === r.name"
-              [class.room-thumb-card--occupied]="isRoomCurrentlyOccupied(r) && !(modalMode() === 'edit' && resRoomName() === r.name)"
+              [class.room-thumb-card--occupied]="(isRoomCurrentlyOccupied(r) && !(modalMode() === 'edit' && resRoomName() === r.name)) || isRoomBookedAtTime(r.id)"
+              [title]="isRoomBookedAtTime(r.id) ? (t().roomBookedAtThisTime + (roomAvail()[r.id].holder ? ' — ' + roomAvail()[r.id].holder : '')) : r.name"
               (click)="onRoomChange(r.name)" role="button" tabindex="0" (keydown.enter)="onRoomChange(r.name)">
               <div class="room-thumb-media">
                 <img [src]="r.image || '/images/rooms/room-workshop.jpg'" [alt]="r.name" class="room-thumb-img" />
@@ -508,6 +518,8 @@
                     </svg>
                     {{ t().resInUse }}
                   </span>
+                } @else if (isRoomBookedAtTime(r.id)) {
+                  <span class="room-thumb-occupied-tag">{{ t().roomBookedShort }}</span>
                 }
                 @if (resRoomName() === r.name) {
                 <div class="room-thumb-check-badge">
@@ -523,6 +535,8 @@
                 <span class="room-thumb-name">{{ r.name }}</span>
                 @if (isRoomCurrentlyOccupied(r) && !(modalMode() === 'edit' && resRoomName() === r.name)) {
                   <span class="room-thumb-occupant">{{ getRoomOccupantName(r) }}</span>
+                } @else if (isRoomBookedAtTime(r.id) && roomAvail()[r.id].holder) {
+                  <span class="room-thumb-occupant">{{ roomAvail()[r.id].holder }}</span>
                 } @else {
                   <span class="room-thumb-rate">{{ r.hourlyRate || 0 }} {{ t().resEgpHr }}</span>
                 }

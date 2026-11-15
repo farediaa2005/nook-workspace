@@ -4272,3 +4272,8 @@
   text-decoration: none;
 }
 .field-hint-link:hover { text-decoration: underline; }
+
+/* QA: live availability of the chosen room at the chosen time */
+.badge-avail--busy { color: var(--danger-strong); }
+.badge-avail--checking { color: var(--text-muted); }
+.due-time { margin: 0; font-size: var(--fs-ui); font-weight: 700; color: var(--text-secondary); }

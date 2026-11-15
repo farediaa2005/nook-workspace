@@ -149,6 +149,21 @@
         </tbody>
       </table>
     </div>
+    <!-- QA: what a stay longer than the last tier costs (the server adds this rate for every extra hour) -->
+    @if (overageTier(); as last) {
+    <div class="overage-row">
+      <span>{{ langService.tf('setOverageRule', { hours: last.toHours, price: last.priceEgp }) }}</span>
+      @if (overageDraft() === null) {
+        <strong class="price-pill">{{ last.overageRate ?? 15 }} {{ t().currency }} / {{ t().hrs }}</strong>
+        <button type="button" class="btn-edit-direct" (click)="overageDraft.set(last.overageRate ?? 15)">{{ t().edit }}</button>
+      } @else {
+        <input type="number" min="0" class="overage-input" [ngModel]="overageDraft()" (ngModelChange)="overageDraft.set($event)"
+          [attr.aria-label]="t().setOverageRateLabel" (keydown.enter)="saveOverageRate()" (keydown.escape)="overageDraft.set(null)" />
+        <button type="button" class="btn-edit-direct" (click)="saveOverageRate()">{{ t().save }}</button>
+        <button type="button" class="btn-delete-direct" (click)="overageDraft.set(null)">{{ t().cancel }}</button>
+      }
+    </div>
+    }
   </div>
 
   }

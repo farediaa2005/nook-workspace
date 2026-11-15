@@ -506,12 +506,9 @@ export const dictionary: { en: Translations } = {
     thisMonth: 'This Month',
     totalRevenue: 'Total Revenue',
     mostPopularItem: 'Most Popular Item',
-    unitsSoldToday: 'units sold today',
     averageOrderValue: 'Average Order Value',
     revenueByCategory: 'Revenue by Category',
     transactions: 'Txns',
-    cardPayment: 'Card',
-    appPayment: 'App',
     cashPayment: 'Cash',
     topProductsByRevenue: 'Top Products by Revenue',
     viewAll: 'View All',
@@ -1969,7 +1966,7 @@ export const dictionary: { en: Translations } = {
     wsCheckInBlocked: 'Check-in denied: this student is blocked ({reason}). Please unblock first.',
     wsTierRange: 'Tier {from} - {to} hrs',
     wsHoursCount: '{hours} hrs',
-    wsTierPlusExtra: '{label} + {extra} extra hrs',
+    wsTierPlusExtra: '{label} ({price} EGP) + {extra} extra hrs × {rate} EGP',
     chkAmountEgp: 'EGP {amount}',
     chkWalletDebitPlaceholder: 'Amount to deduct (e.g. 50)',
     chkWalletCreditPlaceholder: 'Amount to add (e.g. 20)',
@@ -2258,6 +2255,28 @@ export const dictionary: { en: Translations } = {
     fbWorkspaceDesk: 'Workspace desk',
     // --- Shift wallets ---
     shWalletsCategory: 'Wallets',
-    shWalletsCategorySub: 'Top-ups taken in · {paid} of revenue paid from wallets'
+    shWalletsCategorySub: 'Top-ups taken in · {paid} of revenue paid from wallets',
+    // --- QA fixes ---
+    catSaleNotRecorded: 'The sale was not recorded on the shift: {error}',
+    cafePaidWithSession: 'Charged with the session',
+    cafePaidWallets: 'Wallets (Vodafone / InstaPay / Fawry)',
+    cafeUnitsSoldPeriod: 'units sold in this period',
+    ciPkgBalanceNow: 'Package balance now',
+    ciPkgBalanceAfter: 'Left after this session',
+    ciPkgNotEnough: 'The package does not cover {extra} h of this session; they are charged at checkout.',
+    ciPkgOpenSessionNote: 'Open session: hours are taken from the package at checkout, by the real time.',
+    // --- reservations ---
+    resNotStartedShort: 'Not started',
+    resDueNotStarted: 'Due — not started yet',
+    resStartBeforeCheckout: 'This reservation has no running session yet. Start the session from the room board first, then check it out.',
+    clsCheckoutSessionNotFound: 'The running session for this reservation was not found. It may have been closed already.',
+    // --- rooms ---
+    roomBookedAtThisTime: 'This room is booked at this time',
+    roomBookedShort: 'Booked',
+    roomAvailChecking: 'Checking availability…',
+    roomAvailPickTime: 'Pick a date and time to check',
+    // --- pricing ---
+    setOverageRule: 'Longer than {hours} hours: {price} EGP, plus for every extra hour',
+    setOverageRateLabel: 'Price of every hour after the last tier'
   }
 };

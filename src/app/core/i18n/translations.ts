@@ -508,12 +508,9 @@ export interface Translations {
   thisMonth: string;
   totalRevenue: string;
   mostPopularItem: string;
-  unitsSoldToday: string;
   averageOrderValue: string;
   revenueByCategory: string;
   transactions: string;
-  cardPayment: string;
-  appPayment: string;
   cashPayment: string;
   topProductsByRevenue: string;
   viewAll: string;
@@ -2261,4 +2258,26 @@ export interface Translations {
   // --- Shift wallets ---
   shWalletsCategory: string;
   shWalletsCategorySub: string;
+  // --- QA fixes ---
+  catSaleNotRecorded: string;
+  cafePaidWithSession: string;
+  cafePaidWallets: string;
+  cafeUnitsSoldPeriod: string;
+  ciPkgBalanceNow: string;
+  ciPkgBalanceAfter: string;
+  ciPkgNotEnough: string;
+  ciPkgOpenSessionNote: string;
+  // --- reservations ---
+  resNotStartedShort: string;
+  resDueNotStarted: string;
+  resStartBeforeCheckout: string;
+  clsCheckoutSessionNotFound: string;
+  // --- rooms ---
+  roomBookedAtThisTime: string;
+  roomBookedShort: string;
+  roomAvailChecking: string;
+  roomAvailPickTime: string;
+  // --- pricing ---
+  setOverageRule: string;
+  setOverageRateLabel: string;
 }

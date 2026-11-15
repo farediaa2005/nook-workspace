@@ -47,11 +47,16 @@ export class ReservationDetailPanelComponent {
     if (status === 'active') {
       return { labelAr: 'قيد الاستخدام حالياً', labelEn: 'In Session (Active)', class: 'status-badge--active' };
     }
+    if (status === 'due') {
+      return { labelAr: 'وقته جه — لسه ما بدأش', labelEn: 'Due now — not started', class: 'status-badge--upcoming' };
+    }
     return { labelAr: 'مجدول وقادم', labelEn: 'Scheduled', class: 'status-badge--upcoming' };
   }
 
   isTimePassed(res: AdminReservation | null): boolean {
     if (!res) return false;
+    // a running session past its planned end is overtime, not "missed"
+    if (res.isClassroomSession) return false;
     if (res.status === 'no_show') return true;
 
     const now = new Date();

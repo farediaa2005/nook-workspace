@@ -1322,7 +1322,12 @@ body.rtl input::placeholder,
   color: var(--text-muted, var(--text));
   opacity: 0.85;
 }
-.modal-actions-footer:has(> .form-missing-hint) { flex-wrap: wrap; }
+.modal-actions-footer:has(> .form-missing-hint),
+.modal-card-actions:has(> .form-missing-hint),
+.modal-footer:has(> .form-missing-hint),
+.drawer-footer:has(> .form-missing-hint) { flex-wrap: wrap; }
+/* the buttons next to it keep their label on one line */
+:is(.modal-actions-footer, .modal-card-actions, .modal-footer, .drawer-footer):has(> .form-missing-hint) > button { flex: 1 1 auto; white-space: nowrap; }
 
 /* C6: row actions stay in view when a wide table scrolls sideways (phones, tablets, long desktop lists).
    The last column is pinned to the row's end side; inset-inline-end makes it the left side in Arabic. */

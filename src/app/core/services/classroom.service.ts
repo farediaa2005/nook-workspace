@@ -207,10 +207,13 @@ export class ClassroomService {
             const prod = allProducts.find(p => p.id === prodId);
             const existing = currentItems.find(c => c.productId === prodId || c.id === it.id);
 
-            const name = it.name || (it as any).product?.nameAr || (it as any).product?.name || existing?.name || prod?.nameAr || prod?.name || 'صنف كاترنج';
-            const unitPrice = Number(it.unitPrice || (it as any).price || existing?.unitPrice || prod?.sellingPrice || 0);
+            const name = it.name || it.productName || (it as any).product?.nameAr || (it as any).product?.name || existing?.name || prod?.nameAr || prod?.name || 'صنف كاترنج';
+            // the server's "cost" is what was charged for the line; before, it was ignored and the line was
+            // priced at today's product price
             const quantity = Number(it.quantity || existing?.quantity || 1);
-            const totalPrice = Number(it.totalPrice || (it as any).total || (unitPrice * quantity) || existing?.totalPrice || (prod?.sellingPrice ? prod.sellingPrice * quantity : 0));
+            const charged = it.cost != null ? Number(it.cost) : null;
+            const unitPrice = Number(it.unitPrice || (charged != null && quantity ? charged / quantity : 0) || (it as any).price || existing?.unitPrice || prod?.sellingPrice || 0);
+            const totalPrice = Number(it.totalPrice || charged || (it as any).total || (unitPrice * quantity) || existing?.totalPrice || (prod?.sellingPrice ? prod.sellingPrice * quantity : 0));
 
             return {
               ...it,

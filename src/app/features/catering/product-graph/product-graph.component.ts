@@ -4,6 +4,8 @@ import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { LanguageService } from '../../../core/services/language.service';
 import { CateringService } from '../../../core/services/catering.service';
+import { CafeSalesService } from '../../../core/services/cafe-sales.service';
+import { CategoryRevenue, TopSellingProduct } from '../../../core/models/catering.model';
 import { CateringPosModalComponent } from '../components/catering-pos-modal/catering-pos-modal.component';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 
@@ -21,6 +23,8 @@ export class ProductGraphComponent implements OnInit {
   private router = inject(Router);
   private langService = inject(LanguageService);
   private cateringService = inject(CateringService);
+  /** Figures for the chosen period, read from the server (shift items + session orders) */
+  private cafe = inject(CafeSalesService);
 
   protected readonly Math = Math;
   t = this.langService.t;
@@ -33,7 +37,10 @@ export class ProductGraphComponent implements OnInit {
   ngOnInit(): void {
     // Product sales include items ordered in open sessions
     this.workspaceForCatering.syncActiveSessionsCatering();
-    this.cateringService.getProducts().subscribe();
+    this.cateringService.getProducts().subscribe({
+      next: () => this.cafe.load(this.selectedPeriod()),
+      error: () => this.cafe.load(this.selectedPeriod()),
+    });
   }
 
   navigateToInventory(): void {
@@ -48,47 +55,27 @@ export class ProductGraphComponent implements OnInit {
     this.isPosModalOpen.set(false);
   }
 
-  // Metrics reactive signals dynamically derived from real persisted inventory
-  totalRevenue = computed(() => {
-    return Math.round(this.cateringService.totalRevenue() * 100) / 100;
-  });
+  // Figures for the selected period (server data, survives a refresh)
+  readonly loading = this.cafe.loading;
+  totalRevenue = this.cafe.totalRevenue;
 
   popularItem = computed(() => {
-    const top = this.cateringService.topProducts();
-    if (top.length > 0) {
-      const p = top[0];
-      return {
-        name: p.name,
-        nameAr: p.nameAr,
-        unitsSold: p.qty
-      };
-    }
-    return {
-      name: '-',
-      nameAr: '-',
-      unitsSold: 0
-    };
+    const top = this.cafe.byProduct()[0];
+    return top ? { name: top.name, nameAr: top.name, unitsSold: top.qty } : { name: '-', nameAr: '-', unitsSold: 0 };
   });
 
-  avgOrderValue = computed(() => {
-    const totalRev = this.totalRevenue();
-    if (totalRev <= 0) return 0;
+  avgOrderValue = this.cafe.avgOrderValue;
 
-    const breakdown = this.paymentBreakdown();
-    const sumSoldCount = this.cateringService.products().reduce((sum, p) => sum + (p.soldCount || 0), 0);
-    const orderCount = breakdown.totalTxns > 0
-      ? breakdown.totalTxns
-      : (sumSoldCount > 0 ? sumSoldCount : 1);
+  // Top products for the period
+  topProducts = computed<TopSellingProduct[]>(() =>
+    this.cafe.byProduct().slice(0, 10).map((p, i) => ({ rank: i + 1, name: p.name, nameAr: p.name, category: p.category, categoryAr: p.category, icon: 'coffee', qty: p.qty, revenue: p.revenue })));
 
-    const avg = totalRev / orderCount;
-    return Math.round(avg * 100) / 100;
+  // Revenue per category for the period
+  categoryRevenue = computed<CategoryRevenue[]>(() => {
+    const cats = this.cafe.byCategory();
+    const max = cats.reduce((m, c) => Math.max(m, c.amount), 0);
+    return cats.map((c) => ({ category: c.category, categoryAr: c.category, amount: c.amount, maxAmount: max, percentage: max ? Math.round((c.amount / max) * 100) : 0 }));
   });
-
-  // Top products from service
-  topProducts = this.cateringService.topProducts;
-
-  // Category revenue data for bar chart
-  categoryRevenue = this.cateringService.categoryRevenue;
 
   categoryColors: string[] = [
     '#f5b921', // Gold / Yellow
@@ -124,7 +111,7 @@ export class ProductGraphComponent implements OnInit {
   });
 
   // Payment breakdown data for donut chart
-  paymentBreakdown = this.cateringService.paymentBreakdown;
+  paymentBreakdown = this.cafe.paymentBreakdown;
 
   // Real SVG Donut Chart Calculation (Circumference = 2 * PI * 60 ≈ 377)
   readonly donutCircumference = 377;
@@ -167,5 +154,11 @@ export class ProductGraphComponent implements OnInit {
 
   setPeriod(period: TimeFilterPeriod): void {
     this.selectedPeriod.set(period);
+    this.cafe.load(period);
+  }
+
+  /** After a sale from this page's cafe screen, re-read the figures from the server. */
+  onSaleCompleted(): void {
+    setTimeout(() => this.cafe.load(this.selectedPeriod()), 800);
   }
 }

@@ -4823,3 +4823,13 @@ tr.row--menu-open .cell-actions-td {
   flex-shrink: 0;
 }
 
+
+/* QA: package balance notes in the check-in summary */
+.summary-hint-warn,
+.summary-hint-info {
+  margin: 2px 0 6px;
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+.summary-hint-warn { color: var(--danger-strong); }
+.summary-hint-info { color: var(--text-dim); }

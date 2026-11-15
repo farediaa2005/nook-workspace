@@ -51,7 +51,9 @@ export class App {
           'nook_lang'
         ]);
         Object.keys(localStorage).forEach(key => {
-          if (key.startsWith('nook_') && !allowedKeys.has(key)) {
+          // the read / dismissed state of the screen's own alerts is kept per user (QA: it was wiped here on
+          // every load, so a refresh brought the alerts back as unread)
+          if (key.startsWith('nook_') && !allowedKeys.has(key) && !key.startsWith('nook_op_alert_state_')) {
             localStorage.removeItem(key);
           }
         });

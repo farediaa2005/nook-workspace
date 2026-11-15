@@ -300,13 +300,21 @@ export interface CreateClassroomFromReservationDto {
 }
 
 /** Catering item response DTO */
+/**
+ * A catering line of a session as the server returns it: { id, productId, productName, quantity, cost },
+ * where cost is the line total (quantity × price at the time of the order).
+ * name / unitPrice / totalPrice are kept for older answers.
+ */
 export interface CateringItemDto {
   id: string;
   productId?: string;
+  productName?: string;
+  /** line total charged */
+  cost?: number;
   name?: string;
   quantity: number;
-  unitPrice: number;
-  totalPrice: number;
+  unitPrice?: number;
+  totalPrice?: number;
 }
 
 /** Add catering item request — POST /api/classrooms/{classroomId}/catering */
@@ -493,7 +501,8 @@ export interface AdminReservation {
   cost: number;
   discount?: number;
   discountPercent?: number;
-  status: 'active' | 'upcoming' | 'completed' | 'cancelled' | 'no_show';
+  /** due = its time has come but no classroom session was started for it yet (QA BUG-010) */
+  status: 'active' | 'due' | 'upcoming' | 'completed' | 'cancelled' | 'no_show';
   isCheckedOut?: boolean;
   checkedOutAt?: string;
   colorTheme: 'yellow' | 'blue' | 'purple' | 'emerald' | 'orange' | 'rose';

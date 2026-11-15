@@ -505,12 +505,9 @@ export const dictionary: { ar: Translations } = {
     thisMonth: 'ده الشهر',
     totalRevenue: 'إجمالي الإيرادات',
     mostPopularItem: 'المنتج الأكثر طلباً',
-    unitsSoldToday: 'قطعة مباعة اليوم',
     averageOrderValue: 'متوسط قيمة الطلب',
     revenueByCategory: 'الإيرادات حسب التصنيف',
     transactions: 'معاملة',
-    cardPayment: 'بطاقة بنكية (Card)',
-    appPayment: 'طبّق (فودافون/إنستاباي)',
     cashPayment: 'نقدي (كاش)',
     topProductsByRevenue: 'أعلى المنتجات إيراداً',
     viewAll: 'شوف الكل',
@@ -1969,7 +1966,7 @@ export const dictionary: { ar: Translations } = {
     wsCheckInBlocked: 'معلش، مينفعش تسجيل دخول الطالب ده لأنه محظور ({reason}). من فضلك فك الحظر الأول.',
     wsTierRange: 'شريحة {from} - {to} ساعة',
     wsHoursCount: '{hours} ساعة',
-    wsTierPlusExtra: '{label} + {extra} ساعة إضافية',
+    wsTierPlusExtra: '{label} ({price} ج) + {extra} ساعة زيادة × {rate} ج',
     chkAmountEgp: '{amount} ج.م',
     chkWalletDebitPlaceholder: 'المبلغ المطلوب خصمه (مثال: 50)',
     chkWalletCreditPlaceholder: 'المبلغ المراد إضافته (مثال: 20)',
@@ -2258,6 +2255,28 @@ export const dictionary: { ar: Translations } = {
     fbWorkspaceDesk: 'مكتب في مساحة العمل',
     // --- Shift wallets ---
     shWalletsCategory: 'المحافظ',
-    shWalletsCategorySub: 'شحن اتدفع كاش · {paid} من الإيراد اتدفع من المحافظ'
+    shWalletsCategorySub: 'شحن اتدفع كاش · {paid} من الإيراد اتدفع من المحافظ',
+    // --- QA fixes ---
+    catSaleNotRecorded: 'البيعة ما اتسجلتش في الشيفت: {error}',
+    cafePaidWithSession: 'اتحسبت مع الجلسة',
+    cafePaidWallets: 'محافظ (فودافون / إنستاباي / فوري)',
+    cafeUnitsSoldPeriod: 'قطعة اتباعت في الفترة دي',
+    ciPkgBalanceNow: 'رصيد الباكيدج دلوقتي',
+    ciPkgBalanceAfter: 'هيفضل بعد الجلسة',
+    ciPkgNotEnough: 'الباكيدج مش هيغطي {extra} ساعة من الجلسة دي، وهيتحسبوا في التشيك أوت.',
+    ciPkgOpenSessionNote: 'جلسة مفتوحة: الساعات هتتخصم من الباكيدج في التشيك أوت حسب الوقت الفعلي.',
+    // --- reservations ---
+    resNotStartedShort: 'لسه ما بدأش',
+    resDueNotStarted: 'وقته جه — لسه ما بدأش',
+    resStartBeforeCheckout: 'الحجز دا لسه ما اتبدأتلوش جلسة. ابدأ الجلسة من لوحة القاعات الأول وبعدين اعمل الخروج.',
+    clsCheckoutSessionNotFound: 'ما لقيناش الجلسة الشغالة للحجز دا. ممكن تكون اتقفلت قبل كدا.',
+    // --- rooms ---
+    roomBookedAtThisTime: 'القاعة دي محجوزة في الوقت دا',
+    roomBookedShort: 'محجوزة',
+    roomAvailChecking: 'بنشوف لو فاضية…',
+    roomAvailPickTime: 'اختار التاريخ والوقت عشان نشوف التوفر',
+    // --- pricing ---
+    setOverageRule: 'أكتر من {hours} ساعة: {price} ج، وفوقهم لكل ساعة زيادة',
+    setOverageRateLabel: 'سعر كل ساعة بعد آخر شريحة'
   }
 };

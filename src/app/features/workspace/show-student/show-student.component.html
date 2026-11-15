@@ -1326,6 +1326,25 @@
                     }
                   </div>
 
+                  <!-- QA: on a package, show the balance now and what is left after this session (e.g. 20 − 3 = 17) -->
+                  @if (ciBilling() === 'package' && matchedStudentPackage(); as pkg) {
+                  <div class="summary-item-row">
+                    <span class="summary-item-label">{{ t().ciPkgBalanceNow }}</span>
+                    <strong class="summary-item-val">{{ pkg.remainingHours }} {{ t().hoursUnit }}</strong>
+                  </div>
+                  @if (!isOpenSession()) {
+                  <div class="summary-item-row">
+                    <span class="summary-item-label">{{ t().ciPkgBalanceAfter }}</span>
+                    <strong class="summary-item-val" [style.color]="packageExtraHours() > 0 ? 'var(--danger-strong)' : 'var(--success-strong)'">{{ pkg.remainingHours - packageCoveredHours() }} {{ t().hoursUnit }}</strong>
+                  </div>
+                  @if (packageExtraHours() > 0) {
+                  <p class="summary-hint-warn" role="status">{{ tf('ciPkgNotEnough', { extra: packageExtraHours() }) }}</p>
+                  }
+                  } @else {
+                  <p class="summary-hint-info">{{ t().ciPkgOpenSessionNote }}</p>
+                  }
+                  }
+
                   @if (ciPrinting() > 0) {
                   <div class="summary-item-row">
                     <span class="summary-item-label">{{ t().printingFeeLabel }} ({{ ciPrinting() }} {{ t().pagesUnit

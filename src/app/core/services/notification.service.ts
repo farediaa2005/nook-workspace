@@ -74,6 +74,60 @@ export class NotificationService implements OnDestroy {
 
   private static readonly TOAST_KEYS_STORAGE = 'nook_op_toasts_shown';
 
+  /**
+   * Operational alerts (op_*) are rebuilt in the browser from live data on every load, so their
+   * read / dismissed state is kept here, per user, or a page refresh brings them back as unread.
+   * Each entry remembers the severity it was read at: an alert that escalates to critical is unread again.
+   * Entries expire after 3 days (an alert that clears and comes back later is new again).
+   */
+  private static readonly OP_STATE_STORAGE = 'nook_op_alert_state';
+  private static readonly OP_STATE_TTL_MS = 3 * 24 * 60 * 60 * 1000;
+  private opState: { read: Record<string, { s: string; t: number }>; dismissed: Record<string, { s: string; t: number }> } = { read: {}, dismissed: {} };
+  private opStateUser = '';
+
+  private opStateKey(): string {
+    return `${NotificationService.OP_STATE_STORAGE}_${this.authService.getUser()?.id || 'anon'}`;
+  }
+
+  /** Loads the saved op-alert state for the signed-in user (once per user) and drops expired entries. */
+  private ensureOpState(): void {
+    const key = this.opStateKey();
+    if (this.opStateUser === key) return;
+    this.opStateUser = key;
+    this.opState = { read: {}, dismissed: {} };
+    try {
+      const raw = localStorage.getItem(key);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        const cutoff = Date.now() - NotificationService.OP_STATE_TTL_MS;
+        for (const bucket of ['read', 'dismissed'] as const) {
+          for (const [id, v] of Object.entries(parsed?.[bucket] || {})) {
+            const e = v as { s: string; t: number };
+            if (e && e.t >= cutoff) this.opState[bucket][id] = e;
+          }
+        }
+      }
+    } catch {}
+    for (const id of Object.keys(this.opState.dismissed)) this.dismissedKeys.add(id);
+  }
+
+  private saveOpState(): void {
+    try { localStorage.setItem(this.opStateKey(), JSON.stringify(this.opState)); } catch {}
+  }
+
+  /** True when the alert was read at this severity (or a higher one). */
+  private wasReadAt(id: string, severity: string): boolean {
+    const e = this.opState.read[id];
+    if (!e) return false;
+    return !(severity === 'critical' && e.s !== 'critical');
+  }
+
+  private rememberOp(bucket: 'read' | 'dismissed', n: { id: string; severity?: string }): void {
+    if (!n.id.startsWith('op_')) return;
+    this.ensureOpState();
+    this.opState[bucket][n.id] = { s: n.severity || 'info', t: Date.now() };
+  }
+
   private static loadToastKeys(): Set<string> {
     try {
       const raw = typeof window !== 'undefined' ? sessionStorage.getItem(NotificationService.TOAST_KEYS_STORAGE) : null;
@@ -472,6 +526,16 @@ export class NotificationService implements OnDestroy {
 
   /** Merges evaluated alerts into staffNotifications state cleanly and safely */
   private mergeOperationalAlerts(newAlertsMap: Map<string, StaffNotification>): void {
+    this.ensureOpState();
+    // Restore what this user already read / dismissed (survives a page refresh)
+    for (const [id, alert] of newAlertsMap.entries()) {
+      if (this.wasReadAt(id, alert.severity)) alert.isRead = true;
+      const d = this.opState.dismissed[id];
+      if (d && alert.severity === 'critical' && d.s !== 'critical') {
+        this.dismissedKeys.delete(id); // escalated since it was dismissed: show it again
+        delete this.opState.dismissed[id];
+      }
+    }
     const currentList = this._staffNotifications();
     let hasChanges = false;
 
@@ -602,6 +666,8 @@ export class NotificationService implements OnDestroy {
     this._staffNotifications.update(list =>
       list.map(n => (n.id === id ? { ...n, isRead: true, readAt: new Date().toISOString() } : n))
     );
+    const target = this._staffNotifications().find(n => n.id === id);
+    if (target) { this.rememberOp('read', target); this.saveOpState(); }
 
     // Sync with backend API if valid GUID
     if (/^[0-9a-fA-F-]{36}$/.test(id)) {
@@ -613,6 +679,8 @@ export class NotificationService implements OnDestroy {
     this._staffNotifications.update(list =>
       list.map(n => ({ ...n, isRead: true, readAt: new Date().toISOString() }))
     );
+    for (const n of this._staffNotifications()) this.rememberOp('read', n);
+    this.saveOpState();
 
     // Sync with backend API
     this.staffNotificationApi.markAllAsRead().subscribe({ error: () => { /* best effort: a failure here is ignored on purpose */ } });
@@ -621,6 +689,9 @@ export class NotificationService implements OnDestroy {
   dismissStaffNotification(id: string): void {
     if (id.startsWith('op_')) {
       this.dismissedKeys.add(id);
+      const target = this._staffNotifications().find(n => n.id === id);
+      this.rememberOp('dismissed', target || { id });
+      this.saveOpState();
     }
     this._staffNotifications.update(list => list.filter(n => n.id !== id));
 
@@ -635,8 +706,10 @@ export class NotificationService implements OnDestroy {
     for (const n of current) {
       if (n.id.startsWith('op_')) {
         this.dismissedKeys.add(n.id);
+        this.rememberOp('dismissed', n);
       }
     }
+    this.saveOpState();
     this._staffNotifications.set([]);
 
     // Delete remotely on backend

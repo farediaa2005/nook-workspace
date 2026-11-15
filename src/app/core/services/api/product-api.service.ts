@@ -16,6 +16,11 @@ export type { ProductDto, CreateProductDto, UpdateProductDto };
 })
 export class ProductApiService extends BaseApiService {
   /** Get list of products (GET /api/Products) */
+  /** One product as the server has it now (GET /api/Products/{id}) — used to read the live stock before a sale. */
+  getProduct(id: string): Observable<ProductDto> {
+    return this.get<ApiResponse<ProductDto>>(API_ENDPOINTS.PRODUCTS.BY_ID(id)).pipe(map(extractData));
+  }
+
   getProducts(): Observable<ProductDto[]> {
     return this.get<ApiResponse<ProductDto[] | { items: ProductDto[] }> | ProductDto[]>(
       API_ENDPOINTS.PRODUCTS.LIST

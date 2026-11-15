@@ -842,6 +842,13 @@ export class CateringService {
   /**
    * Process POS sale and sync stock deduction directly with backend API.
    */
+  /** A direct sale whose shift record failed: tell the cashier (the money is not on the server's shift). */
+  notifySaleNotRecorded(err: unknown): void {
+    this.injector.get<any>(NotificationService as any, null)?.error?.(
+      this.langService.tf('catSaleNotRecorded', { error: extractApiErrorMessage(err, this.langService.t().connectionErrorFallback) })
+    );
+  }
+
   processPosSale(sale: {
     items: { product: CateringProduct; quantity: number; unitPrice: number; totalPrice: number }[];
     paymentMethod: 'cash' | 'card' | 'app';
@@ -853,16 +860,21 @@ export class CateringService {
     for (const item of (sale.deductStockOnServer === false ? [] : sale.items)) {
       const current = this.productsState().find(p => p.id === item.product.id);
       if (current) {
-        const newStock = Math.max(0, current.stock - item.quantity);
-        this.productApi.updateProduct(current.id, {
-          Name: current.name,
-          PiecePrice: current.sellingPrice,
-          Cost: current.costPrice,
-          Quantity: newStock,
-          SerialNo: current.barcode || undefined,
-          ImageUrl: current.image || undefined,
-          ExpireDate: current.expirationDate && current.expirationDate !== 'N/A' ? current.expirationDate : undefined
-        }).subscribe({
+        // The server has no "decrease stock" call, only "set product". Read its live quantity first so a sale on
+        // another device (or a stale list here) is not overwritten, and send the category too: a PUT without it
+        // cleared the product's category (QA: the product jumped to the default category after one sale).
+        this.productApi.getProduct(current.id).pipe(
+          switchMap((live) => this.productApi.updateProduct(current.id, {
+            Name: live?.name || current.name,
+            PiecePrice: live?.piecePrice ?? current.sellingPrice,
+            Cost: live?.cost ?? current.costPrice,
+            Quantity: Math.max(0, Number(live?.quantity ?? current.stock) - item.quantity),
+            SerialNo: live?.serialNo || current.barcode || undefined,
+            ImageUrl: live?.imageUrl || current.image || undefined,
+            ExpireDate: live?.expireDate || (current.expirationDate && current.expirationDate !== 'N/A' ? current.expirationDate : undefined),
+            Category: live?.category || current.category || undefined
+          }))
+        ).subscribe({
           error: (err) => {
             this.injector.get<any>(NotificationService as any, null)?.error?.(this.langService.tf('catStockSyncFailed', { name: current.name, error: extractApiErrorMessage(err, this.langService.t().connectionErrorFallback) }));
             this.syncWithBackend().subscribe({ error: () => { /* best effort: a failure here is ignored on purpose */ } });

@@ -1389,7 +1389,8 @@ export class ShowStudentComponent implements OnInit, OnDestroy {
     if (highest && dur > highest.toHours) {
       const extraHours = Math.ceil(dur - highest.toHours);
       const label = (this.isArabic() ? highest.labelAr : highest.labelEn) || this.langService.tf('wsHoursCount', { hours: highest.toHours });
-      return this.langService.tf('wsTierPlusExtra', { label, extra: extraHours });
+      // QA: show the overage the server adds, so 70 + 8 × 15 = 190 is readable at checkout
+      return this.langService.tf('wsTierPlusExtra', { label, extra: extraHours, price: highest.priceEgp, rate: highest.overageRate ?? 15 });
     }
 
     const rate = this.coHourlyRate() || 20;

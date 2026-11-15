@@ -32,6 +32,7 @@ import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialo
 import { EmptyStateComponent } from '../../../shared/components/empty-state/empty-state.component';
 import { StatusBadgeComponent } from '../../../shared/components/status-badge/status-badge.component';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
+import { roomAvailability } from '../../../core/services/room-availability';
 
 import { AutofocusDirective } from '../../../shared/directives/autofocus.directive';
 @Component({
@@ -196,10 +197,16 @@ export class ClassroomReservationsComponent implements OnInit, AfterViewInit, On
         return { ...res, status: 'completed' as const };
       }
 
-      // 3. Time comparison
+      // 3. A classroom session (started in a hall) keeps its own status: it is running until it is checked
+      //    out, even past its planned end. Only reservations are judged by the clock.
+      if (res.isClassroomSession) {
+        return res;
+      }
+
+      // 4. Time comparison
       const rawResDate = res.date === 'Today' ? todayISO : (res.date || todayISO);
       const resDate = (rawResDate || '').split('T')[0];
-      let calculatedStatus: 'active' | 'upcoming' | 'completed' | 'cancelled' | 'no_show';
+      let calculatedStatus: AdminReservation['status'];
 
       if (resDate < todayISO) {
         // Date is in the past, but nobody checked in or checked out -> No-show!
@@ -217,7 +224,10 @@ export class ClassroomReservationsComponent implements OnInit, AfterViewInit, On
           // Time ended today, but nobody checked out or attended -> No-show!
           calculatedStatus = 'no_show';
         } else if (nowMins >= sMins && nowMins < eMins) {
-          calculatedStatus = 'active';
+          // Its time has come, but nobody started a session for it: it is not "active" (QA BUG-010 —
+          // checkout found no session and the room board showed the hall empty). Started ones are replaced
+          // by their live session row above.
+          calculatedStatus = 'due';
         } else {
           calculatedStatus = 'upcoming';
         }
@@ -820,9 +830,14 @@ export class ClassroomReservationsComponent implements OnInit, AfterViewInit, On
       );
       return;
     }
+    if (!res.isClassroomSession || res.status !== 'active') {
+      // A reservation whose session was not started has nothing to check out: start it first
+      this.workspaceService.showToast(this.t().resStartBeforeCheckout, 'info');
+      return;
+    }
     this.closeDetailPanel();
     this.router.navigate(['/classroom/show-classroom'], {
-      queryParams: { checkout: res.id }
+      queryParams: { checkout: res.id, returnTo: 'reservation' }
     });
   }
 
@@ -1465,9 +1480,32 @@ export class ClassroomReservationsComponent implements OnInit, AfterViewInit, On
     this.resEndPeriod.set(endPer);
   }
 
+  /**
+   * Live answer of the server for every room at the chosen date and time (first date of a series; the
+   * whole series is still checked on save). QA: a room with a reservation due now looked free here.
+   */
+  roomAvail = roomAvailability(() => {
+    if (!this.isReservationModalOpen()) return null;
+    const id = (this.resId() || '').split('_')[0].trim();
+    return {
+      roomIds: this.rooms().map(r => r.id),
+      date: this.resDate(),
+      start: this.resStartTime(),
+      end: this.resEndTime(),
+      excludeReservationId: this.modalMode() === 'edit' ? id : null,
+    };
+  });
+  isRoomBookedAtTime(roomId: string): boolean {
+    return this.roomAvail()[roomId]?.state === 'busy';
+  }
+
   formValidationReason = computed(() => {
     if (!this.resRoomName().trim()) {
       return this.t().resPleaseSelectARoom;
+    }
+    const pickedRoom = this.rooms().find(r => r.name === this.resRoomName());
+    if (pickedRoom && this.isRoomBookedAtTime(pickedRoom.id)) {
+      return this.t().roomBookedAtThisTime;
     }
     const instructor = this.resInstructor().trim();
     if (!instructor) {

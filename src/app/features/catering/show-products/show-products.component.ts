@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { LanguageService } from '../../../core/services/language.service';
 import { CateringService } from '../../../core/services/catering.service';
+import { CafeSalesService } from '../../../core/services/cafe-sales.service';
 import { PrimaryButtonComponent } from '../../../shared/components/primary-button/primary-button.component';
 import { SearchBoxComponent } from '../../../shared/components/search-box/search-box.component';
 import { CustomSelectComponent, SelectOption } from '../../../shared/components/custom-select/custom-select.component';
@@ -42,6 +43,9 @@ type CategoryFilterTab = 'all' | 'Snacks' | 'Merchandise' | 'Beverages' | 'Coffe
 export class ShowProductsComponent implements OnInit {
   private langService = inject(LanguageService);
   private cateringService = inject(CateringService);
+  /** This month's sales per product, read from the server (survives a refresh) */
+  private cafe = inject(CafeSalesService);
+  salesFor = (name: string) => this.cafe.salesFor(name);
   private shiftService = inject(ShiftService);
   private workspaceService = inject(WorkspaceService);
   private authService = inject(AuthService);
@@ -58,7 +62,7 @@ export class ShowProductsComponent implements OnInit {
   ngOnInit(): void {
     // Product sales include items ordered in open sessions
     this.workspaceService.syncActiveSessionsCatering();
-    this.cateringService.getProducts().subscribe();
+    this.cateringService.getProducts().subscribe({ next: () => this.cafe.load('month'), error: () => this.cafe.load('month') });
     this.route.queryParams.subscribe(params => {
       if (params['search']) {
         this.searchQuery.set(params['search']);
@@ -354,8 +358,8 @@ export class ShowProductsComponent implements OnInit {
       p.costPrice,
       p.stock,
       p.expirationDate || 'N/A',
-      p.soldCount || 0,
-      p.totalRevenue || 0,
+      this.cafe.salesFor(p.name).qty,
+      this.cafe.salesFor(p.name).revenue,
       p.status
     ]);
     exportToCsv(`nook_products_${getTodayDateISO()}.csv`, headers, rows);
@@ -453,5 +457,6 @@ export class ShowProductsComponent implements OnInit {
 
   onSaleCompleted(): void {
     this.cateringService.getProducts().subscribe();
+    setTimeout(() => this.cafe.load('month'), 800);
   }
 }

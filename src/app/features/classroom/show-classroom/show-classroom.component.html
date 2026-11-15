@@ -222,10 +222,20 @@
             </path>
           </svg>
         </div>
+        @if (dueReservationFor(card); as due) {
+          <!-- QA: a reservation whose time came shows here, instead of an "empty room" -->
+          <app-status-badge tone="warning" [text]="t().resDueNotStarted"></app-status-badge>
+          <p class="empty-text">{{ formatActivity(due.activity) }} — {{ formatName(due.instructor) }}</p>
+          <p class="due-time" dir="ltr">{{ due.timeRange }}</p>
+          <button type="button" class="btn-book-room" [disabled]="isStartingDue() !== null" (click)="startDueReservation(due)">
+            {{ t().resStartSession }}
+          </button>
+        } @else {
         <p class="empty-text">{{ t().roomEmptyTitle }}</p>
         <button type="button" class="btn-book-room" (click)="openBookingModal(card.name)">
           {{ t().bookRoom }}
         </button>
+        }
       </div>
     </div>
     }
@@ -726,20 +736,34 @@
         <div class="modal-section-card">
           <div class="room-selector-header">
             <label for="show-classroom-f8" class="field-label">{{ t().room }}</label>
-            <span class="badge-confirmed">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="check-icon">
-                <polyline points="20 6 9 17 4 12"></polyline>
-              </svg>
-              {{ t().availabilityConfirmed }}
-            </span>
+            <!-- QA: the server's live answer for the chosen room, date and time (was a fixed "confirmed" text) -->
+            @switch (selectedRoomAvail()) {
+              @case ('free') {
+                <span class="badge-confirmed">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="check-icon">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                  {{ t().availabilityConfirmed }}
+                </span>
+              }
+              @case ('busy') {
+                <span class="badge-confirmed badge-avail--busy">{{ t().roomBookedAtThisTime }}</span>
+              }
+              @case ('checking') {
+                <span class="badge-confirmed badge-avail--checking">{{ t().roomAvailChecking }}</span>
+              }
+              @default {
+                <span class="badge-confirmed badge-avail--checking">{{ t().roomAvailPickTime }}</span>
+              }
+            }
           </div>
 
           <div class="room-select-grid">
             @for (r of selectableRooms(); track r.id) {
             <div class="room-thumb-card" 
               [class.room-thumb-card--active]="selectedRoomId() === r.id"
-              [class.room-thumb-card--occupied]="isRoomCurrentlyOccupied(r)"
-              [title]="isRoomCurrentlyOccupied(r) ? ((t().clsOccupied) + getRoomOccupantName(r)) : (isArabic() ? (r.nameAr || r.name) : (r.nameEn || r.name))"
+              [class.room-thumb-card--occupied]="isRoomCurrentlyOccupied(r) || isRoomBookedAtTime(r.id)"
+              [title]="isRoomBookedAtTime(r.id) ? (t().roomBookedAtThisTime + (roomAvail()[r.id].holder ? ' — ' + roomAvail()[r.id].holder : '')) : isRoomCurrentlyOccupied(r) ? ((t().clsOccupied) + getRoomOccupantName(r)) : (isArabic() ? (r.nameAr || r.name) : (r.nameEn || r.name))"
               (click)="selectRoom(r.id)" role="button" tabindex="0" (keydown.enter)="selectRoom(r.id)">
               <div class="room-thumb-media">
                 <img [src]="getRoomImage(r.image)" (error)="onImageError($event)" [alt]="r.name" class="room-thumb-img" loading="lazy" />
@@ -752,6 +776,8 @@
                     </svg>
                     {{ t().clsOccupied2 }}
                   </span>
+                } @else if (isRoomBookedAtTime(r.id)) {
+                  <span class="room-thumb-occupied-tag">{{ t().roomBookedShort }}</span>
                 }
                 @if (selectedRoomId() === r.id) {
                   <div class="room-thumb-check-badge">
@@ -946,7 +972,7 @@
           {{ t().cancel }}
         </button>
         <button type="button" class="btn btn--primary btn-modal-confirm"
-          [disabled]="isSavingBooking()" (click)="confirmNewBooking()">
+          [disabled]="isSavingBooking() || selectedRoomAvail() === 'busy'" (click)="confirmNewBooking()">
           @if (isSavingBooking()) {
             <span class="btn-spinner" style="display: inline-block; width: 14px; height: 14px; border: 2px solid var(--on-primary); border-top-color: transparent; border-radius: 50%; animation: spin 0.8s linear infinite;"></span>
             <span>{{ t().resSaving }}</span>
