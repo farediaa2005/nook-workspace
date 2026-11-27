@@ -8,6 +8,7 @@ import { CafeSalesService } from '../../../core/services/cafe-sales.service';
 import { CategoryRevenue, TopSellingProduct } from '../../../core/models/catering.model';
 import { CateringPosModalComponent } from '../components/catering-pos-modal/catering-pos-modal.component';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
+import { syncTabWithUrl } from '../../../core/utils/tab-url.util';
 
 type TimeFilterPeriod = 'today' | 'week' | 'month';
 
@@ -33,6 +34,11 @@ export class ProductGraphComponent implements OnInit {
   // Time filter state
   selectedPeriod = signal<TimeFilterPeriod>('today');
   isPosModalOpen = signal<boolean>(false);
+
+  constructor() {
+    // the open tab stays in the address, so a refresh keeps it
+    syncTabWithUrl(this.selectedPeriod, ['today', 'week', 'month'], { key: 'period' });
+  }
 
   ngOnInit(): void {
     // Product sales include items ordered in open sessions

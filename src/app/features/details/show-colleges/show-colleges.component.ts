@@ -16,6 +16,7 @@ import { PackageService } from '../../../core/services/package.service';
 import { College } from '../../../core/models/details.model';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
+import { syncTabWithUrl } from '../../../core/utils/tab-url.util';
 
 export type { College };
 
@@ -147,6 +148,11 @@ export class ShowCollegesComponent implements OnInit {
   // Delete Modal State
   isDeleteModalOpen = signal<boolean>(false);
   collegeToDelete = signal<College | null>(null);
+
+  constructor() {
+    // the open tab stays in the address, so a refresh keeps it
+    syncTabWithUrl(this.activeTab, ['analytics', 'directory']);
+  }
 
   ngOnInit(): void {
     this.loadColleges();

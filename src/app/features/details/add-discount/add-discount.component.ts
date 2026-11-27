@@ -21,6 +21,7 @@ import { DiscountRule } from '../../../core/models/discount-rule.model';
 import { DiscountCode } from '../../../core/models/details.model';
 import { getTodayDateISO, addDaysToDateISO } from '../../../core/utils/date-time.util';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
+import { syncTabWithUrl } from '../../../core/utils/tab-url.util';
 
 export type { DiscountCode, DiscountRule };
 
@@ -171,6 +172,11 @@ export class AddDiscountComponent implements OnInit {
   // Delete Modal State
   isDeleteModalOpen = signal<boolean>(false);
   discountToDelete = signal<DiscountCode | null>(null);
+
+  constructor() {
+    // the open tab stays in the address, so a refresh keeps it
+    syncTabWithUrl(this.activeDiscountTab, ['promos', 'auto_rules']);
+  }
 
   ngOnInit(): void {
     this.loadDiscounts();

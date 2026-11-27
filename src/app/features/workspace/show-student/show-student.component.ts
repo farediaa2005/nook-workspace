@@ -32,6 +32,7 @@ import { isSilentZone, zoneFor } from '../../../core/constants/backend-enums';
 import { CustomSelectComponent, SelectOption } from '../../../shared/components/custom-select/custom-select.component';
 import { StatusBadgeComponent } from '../../../shared/components/status-badge/status-badge.component';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
+import { syncTabWithUrl } from '../../../core/utils/tab-url.util';
 
 interface CateringLineItem {
   id: string;
@@ -103,6 +104,11 @@ export class ShowStudentComponent implements OnInit, OnDestroy {
   // Live real-time timer for dynamic session durations
   currentLiveTime = signal<Date>(new Date());
   private timerInterval: any = null;
+
+  constructor() {
+    // the open tab stays in the address, so a refresh keeps it
+    syncTabWithUrl(this.activeTab, ['active', 'history', 'all'], { apply: (tab) => this.setTab(tab) });
+  }
 
   ngOnInit(): void {
     this.workspaceService.loadFromBackend();

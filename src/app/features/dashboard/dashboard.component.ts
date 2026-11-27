@@ -12,6 +12,7 @@ import {
   SpaceDistributionMetrics,
   DashboardMetrics
 } from '../../core/models/dashboard.model';
+import { syncTabWithUrl } from '../../core/utils/tab-url.util';
 
 export type {
   UpcomingRoomBooking,
@@ -73,6 +74,11 @@ export class DashboardComponent implements OnInit {
   // Operational Boards (Real-time mapped from live sessions)
   upcomingReservations = this.dashboardService.upcomingReservations;
   activeStudentsPreview = this.dashboardService.activeStudentsPreview;
+
+  constructor() {
+    // the open tab stays in the address, so a refresh keeps it
+    syncTabWithUrl(this.chartTimeframe, ['today', 'week'], { key: 'chart' });
+  }
 
   ngOnInit(): void {
     // Initiate live server data fetch through Clean Architecture Layer 4

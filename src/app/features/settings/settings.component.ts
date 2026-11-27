@@ -16,6 +16,7 @@ import { PageHeaderComponent } from '../../shared/components/page-header/page-he
 import { PrimaryButtonComponent } from '../../shared/components/primary-button/primary-button.component';
 import { ModalComponent } from '../../shared/components/modal/modal.component';
 import { CustomSelectComponent, SelectOption } from '../../shared/components/custom-select/custom-select.component';
+import { syncTabWithUrl } from '../../core/utils/tab-url.util';
 
 @Component({
   selector: 'app-settings',
@@ -244,6 +245,12 @@ export class SettingsComponent implements OnInit {
     if (this.formPkgValiditySelection() === 'custom' && !isNaN(num) && num > 0) {
       this.formPkgValidity.set(num);
     }
+  }
+
+  constructor() {
+    // the open tab and the package filter stay in the address, so a refresh keeps them
+    syncTabWithUrl(this.activeTab, ['pricing', 'rooms', 'packages', 'alerts', 'roles', 'team']);
+    syncTabWithUrl(this.packageFilter, ['all', 'student', 'instructor'], { key: 'pkg' });
   }
 
   ngOnInit(): void {
