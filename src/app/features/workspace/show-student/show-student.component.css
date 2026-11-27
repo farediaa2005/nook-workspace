@@ -2729,7 +2729,7 @@ tr.row--menu-open .cell-actions-td {
   font-family: inherit;
   font-size: var(--fs-ui);
   outline: none;
-  resize: vertical;
+  resize: none;
   box-sizing: border-box;
   transition: all 0.2s ease;
 }

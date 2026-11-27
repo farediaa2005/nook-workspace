@@ -4199,3 +4199,28 @@ tr.row--menu-open .col-actions {
 .res-block-chip--due { background: var(--warning); color: var(--on-color); }
 .timeline-res-block--live { box-shadow: 0 0 0 2px var(--danger-strong); }
 .timeline-res-block--due { box-shadow: 0 0 0 2px var(--warning); }
+
+/* QA "redesign it": the timeline blocks
+   - the current-time line runs behind the bookings instead of over their text
+   - finished or cancelled bookings are muted, so the running one stands out
+   - very short bookings show only their menu, with the details in the tooltip
+   - the menu button sits inside the block, without its own dark square */
+.current-time-marker { z-index: 4; }
+.timeline-res-block { z-index: 6; padding: 4px 6px 4px 8px; border: 1px solid rgba(255, 255, 255, 0.18); }
+.timeline-res-block--live,
+.timeline-res-block--due { z-index: 7; }
+.timeline-res-block--done {
+  opacity: 0.55;
+  filter: saturate(0.4);
+  box-shadow: none;
+}
+.timeline-res-block--done:hover { opacity: 0.9; }
+.timeline-res-block--short { justify-content: center; padding: 2px; }
+.timeline-res-block--short .res-block-info { display: none; }
+.res-block-activity { line-height: 1.3; }
+.res-block-dots-btn {
+  background: transparent;
+  flex-shrink: 0;
+  border-radius: var(--radius-2xs);
+}
+.res-block-dots-btn:hover { background: rgba(0, 0, 0, 0.2); }

@@ -2189,7 +2189,9 @@ export class ShowClassroomComponent implements OnInit, OnDestroy {
           // Calculate session actual duration & comparison
           const checkIn = currentCard.startTime || '10:00 AM';
           const now12h = this.classroomService.convertMinutesTo12h(new Date().getHours() * 60 + new Date().getMinutes());
-          const checkOut = currentCard.endTime || now12h;
+          // the real checkout time; the booking's planned end made "actual duration" always equal the booked
+          // duration (QA: checked out after 8 minutes, the invoice said 2 hours). The charged duration stays as booked.
+          const checkOut = now12h;
           const durationDetails = this.classroomService.calculateSessionDurationDetails(
             checkIn,
             checkOut,

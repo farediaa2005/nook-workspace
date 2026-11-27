@@ -56,6 +56,11 @@ export class CafeSalesService {
     return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   }
 
+  /** A session that was checked out: status 2 (Left) or its name. */
+  private static isClosed(status: unknown): boolean {
+    return Number(status) === 2 || /^(left|closed|completed|checked_?out)$/i.test(String(status ?? ''));
+  }
+
   private static localDay(iso?: string | null): string {
     if (!iso) return '';
     const d = new Date(iso.length === 10 ? `${iso}T00:00:00` : iso);
@@ -102,10 +107,12 @@ export class CafeSalesService {
     );
 
     // 2. Orders added to workspace and classroom sessions in the period
-    const sessionLines = (kind: 'session' | 'room', list$: Observable<{ id: string; date?: string | null; timeFrom?: string | null; cateringTotal?: number | null; payWay?: unknown }[]>, items: (id: string) => Observable<{ productId?: string; productName?: string; name?: string; quantity: number; cost?: number; totalPrice?: number }[]>) =>
+    const sessionLines = (kind: 'session' | 'room', list$: Observable<{ id: string; date?: string | null; timeFrom?: string | null; cateringTotal?: number | null; payWay?: unknown; status?: unknown }[]>, items: (id: string) => Observable<{ productId?: string; productName?: string; name?: string; quantity: number; cost?: number; totalPrice?: number }[]>) =>
       list$.pipe(
         catchError(() => of([])),
-        map((list) => list.filter((s) => Number(s.cateringTotal || 0) > 0 && CafeSalesService.localDay(s.date || s.timeFrom) >= from)),
+        // only sessions that were checked out (status Left): orders of a session still running are not
+        // income yet — the customer may cancel or not pay (QA: the figures rose before checkout)
+        map((list) => list.filter((s) => CafeSalesService.isClosed(s.status) && Number(s.cateringTotal || 0) > 0 && CafeSalesService.localDay(s.date || s.timeFrom) >= from)),
         switchMap((list) => (list.length ? forkJoin(list.map((s) => items(s.id).pipe(catchError(() => of([])), map((rows) => ({ s, rows }))))) : of([]))),
         map((groups) => groups.flatMap(({ s, rows }) => rows.map((r) => {
           const name = r.productName || r.name || productsById.get(r.productId || '')?.name || '';

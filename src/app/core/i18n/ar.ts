@@ -490,7 +490,6 @@ export const dictionary: { ar: Translations } = {
     showProductsDesc: 'جرد الكافيه ومتابعة الاستوك والأسعار',
     productName: 'اسم المنتج / المشروب',
     productCategory: 'التصنيف',
-    stockQuantity: 'الكمية في المخزون',
     salesStats: 'إحصائيات المبيعات الشهرية',
 
     // Catering Popups, POS & Pages
@@ -537,7 +536,6 @@ export const dictionary: { ar: Translations } = {
     prev: 'السابق',
     next: 'التالي',
     editProductTitle: 'إيديت بيانات المنتج',
-    priceBelowCostWarning: 'تنبيه: سعر البيع أقل من سعر التكلفة (سوف يسبب خسارة مادية)!',
     productIdentity: 'بيانات المنتج الأساسية',
     sellingPriceLabel: 'سعر البيع',
     costPriceLabel: 'سعر التكلفة',
@@ -577,7 +575,6 @@ export const dictionary: { ar: Translations } = {
     productImageOptional: 'صورة المنتج (اختياري)',
     imageFileFormat: 'PNG, JPG حتى 5MB',
     removeImage: 'امسح الصورة',
-    changeImage: 'تغيير الصورة',
     addProductToInventory: 'ضيف المنتج للمخزون',
     cashierLabel: 'الكاشير:',
     sessionCatering: 'طلب كاترنج للسيشن',
@@ -2292,6 +2289,16 @@ export const dictionary: { ar: Translations } = {
     stockRemove: 'خصم',
     stockPreview: 'المخزون دلوقتي {now} ← بعد التعديل {after}',
     stockNotEnough: 'المتاح في المخزون {stock} بس',
-    stockAdjusted: 'مخزون {name} بقى {stock}'
+    stockAdjusted: 'مخزون {name} بقى {stock}',
+    // --- qa2 ---
+    ciAlreadyInside: 'الطالب ده جوه دلوقتي',
+    ciAlreadyInsideToast: 'الطالب ده عنده جلسة شغالة دلوقتي. اعمله تشيك أوت الأول.',
+    insDuplicatePhone: 'فيه محاضر متسجل بنفس الرقم ({name})',
+    blInstructorTag: 'محاضر',
+    productSaving: 'بنسيف…',
+    discRuleUpdated: 'القاعدة اتعدلت',
+    discEditRule: 'تعديل قاعدة الخصم التلقائي',
+    // --- qa2b ---
+    shiftExpenseOverDrawer: 'الدرج فيه {cash} ج.م كاش بس. ادفع الباقي من محفظة أو قلّل المبلغ.'
   }
 };

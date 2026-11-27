@@ -699,8 +699,8 @@
               <label for="settings-f3" class="field-label">{{ t().packagePrice }} *</label>
               <span class="field-hint-badge">{{ t().currency }}</span>
             </div>
-            <input id="settings-f3" type="number" min="0" class="custom-input" [ngModel]="formPkgPrice()"
-              (ngModelChange)="formPkgPrice.set(+$event)" name="formPkgPrice" />
+            <input id="settings-f3" type="number" min="0" class="custom-input" [ngModel]="formPkgPrice() || null" placeholder="0"
+              (ngModelChange)="formPkgPrice.set(+$event || 0)" name="formPkgPrice" />
             <div class="rate-badge-pill">
               <span class="rate-badge-icon">⚡</span>
               <span class="rate-badge-text">

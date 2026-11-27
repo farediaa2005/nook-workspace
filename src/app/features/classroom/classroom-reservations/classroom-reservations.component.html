@@ -190,6 +190,9 @@
               <div class="timeline-res-block res-theme--{{ block.reservation.colorTheme }}"
                 [class.timeline-res-block--live]="block.reservation.status === 'active'"
                 [class.timeline-res-block--due]="block.reservation.status === 'due'"
+                [class.timeline-res-block--done]="block.reservation.status === 'completed' || block.reservation.status === 'cancelled'"
+                [class.timeline-res-block--short]="block.durationMinutes < 45"
+                [title]="block.reservation.activity + ' — ' + block.reservation.instructor + ' (' + block.reservation.timeRange + ')'"
                 [style.top.px]="block.topPx"
                 [style.height.px]="block.heightPx"
                 [style.left]="block.leftStyle"
@@ -677,7 +680,7 @@
         <div class="field-wrap">
           <label for="classroom-reservations-f12" class="field-label">{{ t().resvNotes}}</label>
           <div class="input-container">
-            <textarea id="classroom-reservations-f12" class="custom-input" rows="2" style="padding-top: 10px; resize: vertical; min-height: 54px;"
+            <textarea id="classroom-reservations-f12" class="custom-input" rows="2" style="padding-top: 10px; min-height: 54px;"
               [placeholder]="t().resSpecialRequirementsSeatingArrangementCatering"
               [ngModel]="resNotes()" (ngModelChange)="resNotes.set($event)"></textarea>
           </div>

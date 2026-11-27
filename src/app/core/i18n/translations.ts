@@ -493,7 +493,6 @@ export interface Translations {
   showProductsDesc: string;
   productName: string;
   productCategory: string;
-  stockQuantity: string;
   salesStats: string;
 
   // Catering Popups, POS & Pages
@@ -540,7 +539,6 @@ export interface Translations {
   prev: string;
   next: string;
   editProductTitle: string;
-  priceBelowCostWarning: string;
   productIdentity: string;
   sellingPriceLabel: string;
   costPriceLabel: string;
@@ -580,7 +578,6 @@ export interface Translations {
   productImageOptional: string;
   imageFileFormat: string;
   removeImage: string;
-  changeImage: string;
   addProductToInventory: string;
   cashierLabel: string;
   sessionCatering: string;
@@ -2295,4 +2292,14 @@ export interface Translations {
   stockPreview: string;
   stockNotEnough: string;
   stockAdjusted: string;
+  // --- qa2 ---
+  ciAlreadyInside: string;
+  ciAlreadyInsideToast: string;
+  insDuplicatePhone: string;
+  blInstructorTag: string;
+  productSaving: string;
+  discRuleUpdated: string;
+  discEditRule: string;
+  // --- qa2b ---
+  shiftExpenseOverDrawer: string;
 }

@@ -14,7 +14,6 @@ import { CustomSelectComponent, SelectOption } from '../../../shared/components/
 import { DetailsService } from '../../../core/services/details.service';
 import { StudentApiService, BackendStudentDto } from '../../../core/services/api/student-api.service';
 import { BlacklistRecord } from '../../../core/models/details.model';
-import { getTodayDateISO } from '../../../core/utils/date-time.util';
 import { EmptyStateComponent } from '../../../shared/components/empty-state/empty-state.component';
 import { StatusBadgeComponent } from '../../../shared/components/status-badge/status-badge.component';
 export type { BlacklistRecord };
@@ -69,13 +68,13 @@ export class ShowBlacklistComponent implements OnInit {
 
   // Unified List of Students & Instructors
   allRegisteredMembers = computed<UnifiedMemberOption[]>(() => {
-    const toOption = (id: string, name: string, phone: string, faculty: string): UnifiedMemberOption => ({
+    const toOption = (id: string, name: string, phone: string, faculty: string, type: 'student' | 'instructor' = 'student'): UnifiedMemberOption => ({
       id,
       name,
       phone,
       faculty,
-      type: 'student',
-      typeAr: this.t().wsStudent,
+      type,
+      typeAr: type === 'instructor' ? this.t().blInstructorTag : this.t().wsStudent,
       avatarInitial: name.trim().charAt(0) || 'S'
     });
     const list = this.registeredStudents().map(s =>
@@ -86,6 +85,13 @@ export class ShowBlacklistComponent implements OnInit {
       const phone = s.phone || '';
       if (phone && known.has(phone)) continue;
       list.push(toOption(s.studentId || s.id, s.name || '', phone, s.faculty || s.college || ''));
+    }
+    // Instructors too (QA: they could not be found here, so they could not be blocked). The booking screens
+    // check the blacklist by name and phone, so a record without a student id blocks the instructor there.
+    for (const ins of this.detailsService.instructors()) {
+      const phone = ins.phone && ins.phone !== '-' ? ins.phone : '';
+      if (phone && known.has(phone)) continue;
+      list.push(toOption(ins.id, ins.name || '', phone, ins.specialty && ins.specialty !== '-' ? ins.specialty : '', 'instructor'));
     }
     return list;
   });
@@ -134,6 +140,7 @@ export class ShowBlacklistComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadBlacklist();
+    if (!this.detailsService.instructors().length) this.detailsService.loadInstructors();
   }
 
   @HostListener('document:click')
@@ -200,10 +207,10 @@ export class ShowBlacklistComponent implements OnInit {
     this.blacklist().filter(r => r.status === 'blocked').length
   );
 
-  blockedThisMonthCount = computed(() => {
-    const currentMonthPrefix = getTodayDateISO().slice(0, 7); // e.g. '2026-08'
-    return this.blacklist().filter(r => r.blockedDate.startsWith(currentMonthPrefix) && r.status === 'blocked').length;
-  });
+  // QA: this card is titled "temporary blocks" but counted the blocks of this month
+  temporaryBlockedCount = computed(() =>
+    this.blacklist().filter(r => r.status === 'blocked' && r.severity === 'temporary').length
+  );
 
   resolvedCount = computed(() =>
     this.blacklist().filter(r => r.status === 'resolved').length
@@ -294,7 +301,9 @@ export class ShowBlacklistComponent implements OnInit {
       return;
     }
 
-    const studentId = this.selectedStudentId() || undefined;
+    // only a student has a student id on the server; an instructor is blocked by name and phone
+    const picked = this.allRegisteredMembers().find(m => m.id === this.selectedStudentId());
+    const studentId = picked?.type === 'instructor' ? undefined : (this.selectedStudentId() || undefined);
 
     this.detailsService.addBlacklist({
       name,

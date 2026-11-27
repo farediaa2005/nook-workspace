@@ -1,11 +1,12 @@
-import { Component, computed, inject, output, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, input, output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { LanguageService } from '../../../../core/services/language.service';
 import { CateringService } from '../../../../core/services/catering.service';
 import { CateringProduct } from '../../../../core/models/catering.model';
 import { CustomSelectComponent, SelectOption } from '../../../../shared/components/custom-select/custom-select.component';
-import { getTodayDateISO } from '../../../../core/utils/date-time.util';
+import { getTodayDateISO, parseIsoToLocalDate } from '../../../../core/utils/date-time.util';
+import { resolveImageUrl } from '../../../../core/utils/image-url.util';
 
 import { AutofocusDirective } from '../../../../shared/directives/autofocus.directive';
 @Component({
@@ -15,16 +16,50 @@ import { AutofocusDirective } from '../../../../shared/directives/autofocus.dire
   templateUrl: './add-product-modal.component.html',
   styleUrl: './add-product-modal.component.css'
 })
-export class AddProductModalComponent {
+export class AddProductModalComponent implements OnInit {
   private langService = inject(LanguageService);
   private cateringService = inject(CateringService);
 
   t = this.langService.t;
   isArabic = this.langService.isArabic;
 
+  /**
+   * Edit mode: the product to edit. The same window is used for adding and editing, so both look the same
+   * and the category can be changed when editing (QA: the edit window had another design and no category).
+   */
+  product = input<CateringProduct | null>(null);
+  isEdit = computed(() => !!this.product());
+
   // Outputs
   closed = output<void>();
   productCreated = output<CateringProduct>();
+  productUpdated = output<CateringProduct>();
+
+  ngOnInit(): void {
+    const p = this.product();
+    if (!p) return;
+    this.productName.set(p.name || '');
+    if (p.category && !this.cateringService.categories().some(c => c.value === p.category)) {
+      this.cateringService.addCategory(p.category, p.categoryAr || p.category);
+    }
+    this.category.set(p.category || 'Snacks');
+    this.barcode.set(p.barcode || '');
+    this.sellingPrice.set(p.sellingPrice ?? null);
+    this.costPrice.set(p.costPrice ?? null);
+    this.initialStock.set(p.stock ?? 0);
+    const exp = (p.expirationDate || '').trim();
+    if (!exp || exp === 'N/A') {
+      this.hasNoExpiration.set(true);
+      this.expirationDate.set('N/A');
+    } else {
+      const d = parseIsoToLocalDate(exp);
+      this.selectedDateValue.set(d);
+      this.expirationDate.set(d);
+    }
+    const img = p.image ? resolveImageUrl(p.image) : '';
+    this.imagePreview.set(img || null);
+    this.productImage.set(p.image || '');
+  }
 
   // Submitting state (prevent duplicate clicks)
   isSubmitting = signal<boolean>(false);
@@ -203,6 +238,9 @@ export class AddProductModalComponent {
 
   submitProduct(): void {
     if (!this.isFormValid() || this.isSubmitting()) return;
+    // a new category typed but not confirmed with its own button is saved now (QA: the product was saved
+    // with the default category instead)
+    if (this.isAddingNewCategory() && this.newCategoryName().trim()) this.saveNewCategory();
     this.isSubmitting.set(true);
     this.errorMessage.set(null);
 
@@ -213,9 +251,37 @@ export class AddProductModalComponent {
       ? undefined
       : this.expirationDate().trim();
 
-    const cat = this.category();
+    const cat = this.category() === '__new__' ? 'Snacks' : this.category();
     const catObj = this.cateringService.categories().find(c => c.value === cat);
     const catAr = catObj ? catObj.labelAr : cat;
+
+    const editing = this.product();
+    if (editing) {
+      const updated: CateringProduct = {
+        ...editing,
+        name: this.productName().trim(),
+        category: cat,
+        categoryAr: catAr,
+        barcode: this.barcode().trim() || editing.barcode,
+        sellingPrice: selling,
+        costPrice: cost,
+        stock: stockVal,
+        expirationDate: expDate || 'N/A',
+        marginPercent: selling > 0 ? Math.round(((selling - cost) / selling) * 100) : 0,
+        imageFile: this.selectedImageFile() || undefined,
+        image: this.imagePreview() ? (this.productImage() || editing.image || '') : '',
+      };
+      // the stock typed here is applied as a change on the live stock (adjust-stock), so sales made since
+      // the window opened are kept
+      this.cateringService.saveProductEdit(updated, stockVal - (editing.stock || 0), this.t().stockReasonEdit).subscribe({
+        next: (saved) => { this.isSubmitting.set(false); this.productUpdated.emit(saved); },
+        error: (err) => {
+          this.isSubmitting.set(false);
+          this.errorMessage.set(err?.error?.message || err?.message || this.t().failedToUpdateProduct);
+        },
+      });
+      return;
+    }
 
     this.cateringService.addProduct({
       name: this.productName().trim(),

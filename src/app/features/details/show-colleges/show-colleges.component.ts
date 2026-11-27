@@ -262,7 +262,8 @@ export class ShowCollegesComponent implements OnInit {
 
     // 2. Add students from profiles registry
     for (const p of allProfiles) {
-      const fac = (p.faculty || p.college || '').trim();
+      // the college is the faculty; p.college holds the university (QA: universities were listed as colleges)
+      const fac = (p.faculty || '').trim();
       if (!fac || fac === '-') continue;
       const key = fac.toLowerCase();
       let entry = map.get(key);
@@ -282,7 +283,7 @@ export class ShowCollegesComponent implements OnInit {
 
     // 3. Aggregate sessions
     for (const s of filteredSessions) {
-      const fac = (s.faculty || s.college || '').trim();
+      const fac = (s.faculty || '').trim();
       if (!fac || fac === '-') continue;
       const key = fac.toLowerCase();
       let entry = map.get(key);

@@ -189,6 +189,13 @@ export class ClassroomApiService extends BaseApiService {
     );
   }
 
+  /** Remove a catering item from a classroom session (the server gives its stock back) — DELETE /api/classrooms/{classroomId}/catering/{id} */
+  removeCateringItem(classroomId: string, itemId: string): Observable<unknown> {
+    return this.delete<ApiResponse<unknown>>(API_ENDPOINTS.CLASSROOMS.CATERING_ITEM(classroomId, itemId)).pipe(
+      map(extractData)
+    );
+  }
+
   /** Get official session invoice — GET /api/Classrooms/{id}/invoice */
   getInvoice(classroomId: string): Observable<any> {
     return this.get<ApiResponse<any>>(API_ENDPOINTS.INVOICES.CLASSROOM(classroomId)).pipe(

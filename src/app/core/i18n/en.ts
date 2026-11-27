@@ -491,7 +491,6 @@ export const dictionary: { en: Translations } = {
     showProductsDesc: 'Café inventory, drink items, and stock tracking',
     productName: 'Product Name',
     productCategory: 'Category',
-    stockQuantity: 'Stock Quantity',
     salesStats: 'Sales Statistics',
 
     // Catering Popups, POS & Pages
@@ -538,7 +537,6 @@ export const dictionary: { en: Translations } = {
     prev: 'Prev',
     next: 'Next',
     editProductTitle: 'Edit Product',
-    priceBelowCostWarning: 'Warning: Selling price is lower than cost price (will result in a loss)!',
     productIdentity: 'Product Identity',
     sellingPriceLabel: 'Selling Price',
     costPriceLabel: 'Cost Price',
@@ -578,7 +576,6 @@ export const dictionary: { en: Translations } = {
     productImageOptional: 'Product Image (Optional)',
     imageFileFormat: 'PNG, JPG up to 5MB',
     removeImage: 'Remove Image',
-    changeImage: 'Change Image',
     addProductToInventory: 'Add Product to Inventory',
     cashierLabel: 'Cashier: ',
     sessionCatering: 'Session Catering',
@@ -2292,6 +2289,16 @@ export const dictionary: { en: Translations } = {
     stockRemove: 'Remove',
     stockPreview: 'Stock now {now} → after {after}',
     stockNotEnough: 'Only {stock} in stock',
-    stockAdjusted: 'Stock of {name} is now {stock}'
+    stockAdjusted: 'Stock of {name} is now {stock}',
+    // --- qa2 ---
+    ciAlreadyInside: 'this student is already checked in',
+    ciAlreadyInsideToast: 'This student already has a running session. Check them out first.',
+    insDuplicatePhone: 'an instructor with this phone already exists ({name})',
+    blInstructorTag: 'Instructor',
+    productSaving: 'Saving…',
+    discRuleUpdated: 'Rule updated',
+    discEditRule: 'Edit automatic discount rule',
+    // --- qa2b ---
+    shiftExpenseOverDrawer: 'The drawer only has {cash} EGP in cash. Pay the rest from a wallet or lower the amount.'
   }
 };

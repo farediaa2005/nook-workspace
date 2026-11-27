@@ -4277,3 +4277,12 @@
 .badge-avail--busy { color: var(--danger-strong); }
 .badge-avail--checking { color: var(--text-muted); }
 .due-time { margin: 0; font-size: var(--fs-ui); font-weight: 700; color: var(--text-secondary); }
+
+/* QA: in room checkout the "how long" label and its value were glued on one line */
+.timing-duration-row { gap: 16px; align-items: flex-start; }
+.timing-duration-row .meta-item { display: flex; flex-direction: column; gap: 4px; }
+
+/* QA: in the booking window the room name was cut at the bottom and squeezed against "MAX 5" */
+.room-thumb-info { gap: 2px !important; padding-top: 2px !important; }
+.room-thumb-name { line-height: 1.4 !important; }
+.room-thumb-capacity { font-size: var(--fs-2xs) !important; line-height: 1.3 !important; letter-spacing: 0 !important; }

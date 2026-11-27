@@ -4,7 +4,7 @@
     <div class="modal-header">
       <div class="header-titles-box">
         <span class="header-category-tag">{{ t().nookCanteen }}</span>
-        <h2 class="modal-title">{{ t().addNewProduct }}</h2>
+        <h2 class="modal-title">{{ isEdit() ? t().editProductTitle : t().addNewProduct }}</h2>
       </div>
       <button type="button" class="btn-close-circle" (click)="closed.emit()" aria-label="Close" [title]="t().cancel">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -312,7 +312,7 @@
               <div class="two-cols-row">
                 <!-- Initial Stock -->
                 <div class="field-group">
-                  <label for="add-product-modal-f2" class="field-label">{{ t().initialStock }}</label>
+                  <label for="add-product-modal-f2" class="field-label">{{ isEdit() ? t().thStock : t().initialStock }}</label>
                   <div class="stepper-input-wrap">
                     <button id="add-product-modal-f2" type="button" class="btn-step-control" (click)="adjustStock(-5)" [disabled]="!initialStock() || initialStock()! <= 0">&minus;</button>
                     <input
@@ -383,12 +383,12 @@
         </button>
         <button type="submit" class="btn btn--primary" [disabled]="!isFormValid() || isSubmitting()">
           @if (isSubmitting()) {
-            <span>{{ t().addingProduct }}</span>
+            <span>{{ isEdit() ? t().productSaving : t().addingProduct }}</span>
           } @else {
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="btn-icon">
               <polyline points="20 6 9 17 4 12"></polyline>
             </svg>
-            <span>{{ t().addProductToInventory }}</span>
+            <span>{{ isEdit() ? t().saveChanges : t().addProductToInventory }}</span>
           }
         </button>
       </div>

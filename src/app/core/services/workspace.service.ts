@@ -448,7 +448,7 @@ export class WorkspaceService {
     const cleanWhatsapp = profile.whatsapp && profile.whatsapp !== '-' ? profile.whatsapp.trim() : cleanPhone;
     const cleanCollege = profile.college && profile.college !== '-' ? profile.college.trim() : '';
     const cleanFaculty = profile.faculty && profile.faculty !== '-' ? profile.faculty.trim() : '';
-    const cleanUni = profile.university && profile.university !== '-' ? profile.university.trim() : cleanFaculty;
+    const cleanUni = profile.university && profile.university !== '-' ? profile.university.trim() : cleanCollege;
     const cleanNotes = profile.notes || '';
 
     const newRecord: StudentProfileRecord = {
@@ -458,8 +458,8 @@ export class WorkspaceService {
       whatsapp: cleanWhatsapp,
       email: cleanEmail,
       college: cleanCollege,
-      faculty: cleanFaculty || cleanUni,
-      university: cleanUni || cleanFaculty,
+      faculty: cleanFaculty,
+      university: cleanUni,
       notes: cleanNotes,
       walletAmount: profile.walletAmount
     };
@@ -501,15 +501,15 @@ export class WorkspaceService {
     );
     if (student) {
       const phone = student.phoneNumber || student.whatsapp || '';
-      const uni = student.university || student.facultyName || '';
+      const uni = student.university || '';
       return {
         id: student.id,
         name: student.name || '',
         phone: phone,
         whatsapp: student.whatsapp || phone,
         email: student.email || '',
-        college: student.college || '',
-        faculty: uni,
+        college: uni,
+        faculty: student.facultyName || '',
         university: uni,
         notes: (student as any).notes || ''
       };
@@ -705,9 +705,12 @@ export class WorkspaceService {
               phone: phone,
               whatsapp: s.whatsapp || s.phoneNumber || '',
               email: s.email || '',
-              college: s.college || '',
-              faculty: s.university || s.facultyName || '',
-              university: s.university || s.facultyName || '',
+              // The server has a university (text) and a faculty (facultyName). In this app "college" is the
+              // university field of the forms. Before, the university was put in the faculty and the university
+              // stayed empty, so editing a student swapped them and the colleges page listed universities (QA).
+              college: s.university || '',
+              faculty: s.facultyName || '',
+              university: s.university || '',
               notes: (s as any).notes || s.notes || ''
             });
           });
@@ -1721,7 +1724,8 @@ export class WorkspaceService {
     const whatsapp = dto.studentWhatsapp || profile?.whatsapp || student?.whatsapp || phone || '';
     const email = profile?.email || dto.studentEmail || '';
     const faculty = profile?.faculty || student?.facultyName || dto.faculty || dto.college || '';
-    const college = profile?.college || profile?.faculty || student?.facultyName || dto.college || faculty || '';
+    // college = the university (see the students load); never fall back to the faculty name
+    const college = profile?.college || student?.university || dto.college || '';
 
     const formattedTime = parseIsoOrTimeToDisplay(timeStr, dto.date);
 

@@ -244,6 +244,15 @@ export class ActiveShiftComponent implements OnInit {
       return;
     }
 
+    // A cash expense can't take out more than the drawer holds (QA: a 2800 expense on a 130 drawer left it at -2670)
+    if (this.newItemType() === 'expense' && this.newItemPayWay() === 'cash') {
+      const inDrawer = Math.max(0, +this.shiftService.expectedCash().toFixed(2));
+      if (amt > inDrawer) {
+        this.amountErrorMessage.set(this.langService.tf('shiftExpenseOverDrawer', { cash: inDrawer.toFixed(2) }));
+        return;
+      }
+    }
+
     this.isSubmittingItem.set(true);
     this.amountErrorMessage.set(null);
 

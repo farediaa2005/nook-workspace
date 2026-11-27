@@ -91,11 +91,24 @@ export class ShowInstructorsComponent implements OnInit {
   phoneError = signal<string | null>(null);
   emailError = signal<string | null>(null);
 
+  /**
+   * Another instructor already registered with this phone (QA: the same instructor could be added again and
+   * again with the exact same data). The phone is the instructor's identity; editing yourself is fine.
+   */
+  duplicateInstructor = computed(() => {
+    const digits = (v?: string | null) => (v || '').replace(/\D/g, '').replace(/^20(?=1\d{9}$)/, '0');
+    const phone = digits(this.formPhone());
+    if (phone.length < 11) return null;
+    const self = this.editingId();
+    return this.instructors().find(i => i.id !== self && digits(i.phone) === phone) || null;
+  });
+
   /** Why the save button is disabled, shown next to it. */
   formMissing = computed<string[]>(() => {
     const missing: string[] = [];
     if (!isValidPersonName(this.formName().trim())) missing.push(this.t().locAValidName);
     if (!isValidEgyptianPhone(this.formPhone().trim())) missing.push(this.t().locAValidEgyptianPhone);
+    else if (this.duplicateInstructor()) missing.push(this.langService.tf('insDuplicatePhone', { name: this.duplicateInstructor()!.name }));
     const email = this.formEmail().trim();
     if (email && !isValidEmail(email)) missing.push(this.t().locAValidEmail);
     return missing;
@@ -107,7 +120,7 @@ export class ShowInstructorsComponent implements OnInit {
     const email = this.formEmail().trim();
     const hasEmailErr = !!email && !isValidEmail(email);
 
-    return hasNameErr || hasPhoneErr || hasEmailErr;
+    return hasNameErr || hasPhoneErr || hasEmailErr || !!this.duplicateInstructor();
   });
 
   statusOptions = computed<SelectOption[]>(() => [
@@ -196,14 +209,13 @@ export class ShowInstructorsComponent implements OnInit {
   // KPI Computations
   totalInstructorsCount = computed(() => this.instructors().length);
 
-  activeWorkshopsCount = computed(() =>
-    this.instructors().reduce((acc, ins) => acc + (ins.status === 'active' ? this.getInstructorSessionCount(ins) : 0), 0)
-  );
+  // QA: the "active instructors" card showed a session count and the "workshops held" card showed the
+  // number of different workplaces (an empty "-" counted as one). Each card now counts what its title says.
+  activeInstructorsCount = computed(() => this.instructors().filter(ins => ins.status === 'active').length);
 
-  corporatePartnersCount = computed(() => {
-    const affiliations = this.instructors().map(ins => ins.affiliation.trim()).filter(Boolean);
-    return new Set(affiliations).size;
-  });
+  totalWorkshopsCount = computed(() =>
+    this.instructors().reduce((acc, ins) => acc + this.getInstructorSessionCount(ins), 0)
+  );
 
   // Pagination Computations
   totalPages = computed(() => Math.ceil(this.filteredInstructors().length / this.pageSize()) || 1);
@@ -333,7 +345,8 @@ export class ShowInstructorsComponent implements OnInit {
 
     const rawPhone = this.formPhone().trim();
     const phoneCanonical = toEgyptianLocalPhone(rawPhone) || sanitizePhoneInput(normalizeArabicDigits(rawPhone));
-    const phoneErr = validatePhoneError(phoneCanonical, this.isArabic(), true);
+    const phoneErr = validatePhoneError(phoneCanonical, this.isArabic(), true)
+      || (this.duplicateInstructor() ? this.langService.tf('insDuplicatePhone', { name: this.duplicateInstructor()!.name }) : '');
     this.phoneError.set(phoneErr);
     if (phoneErr) hasError = true;
 

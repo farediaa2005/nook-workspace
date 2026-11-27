@@ -59,6 +59,15 @@ export class App {
         });
       } catch {}
 
+      // A number field that still holds 0 gets its value selected on focus, so typing replaces it
+      // (QA: typing 200 into a price showing 0 gave "0200").
+      document.addEventListener('focusin', (event) => {
+        const el = event.target as HTMLInputElement | null;
+        if (el?.tagName === 'INPUT' && el.type === 'number' && Number(el.value) === 0 && el.value !== '') {
+          setTimeout(() => { try { el.select(); } catch { /* some browsers refuse select() on number inputs */ } });
+        }
+      });
+
       // Uploaded room/product images that the server no longer has (404) are replaced by a
       // neutral placeholder instead of a broken-image icon.
       document.addEventListener('error', (event) => {

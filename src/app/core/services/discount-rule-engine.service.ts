@@ -65,6 +65,16 @@ export class DiscountRuleEngineService {
     );
   }
 
+  /** Save the edited fields of a rule (PUT /api/Discounts/rules/{id}). */
+  updateRule(id: string, changes: Partial<Omit<DiscountRule, 'id'>>): Observable<DiscountRule> {
+    const rule = this.rules().find(r => r.id === id);
+    if (!rule) throw new Error(`Unknown discount rule ${id}`);
+    return this.api.updateDiscountRule(id, this.toDto({ ...rule, ...changes })).pipe(
+      map(dto => this.fromDto(dto)),
+      tap(updated => this.rules.update(list => list.map(r => (r.id === id ? updated : r))))
+    );
+  }
+
   toggleRule(id: string): Observable<DiscountRule> {
     const rule = this.rules().find(r => r.id === id);
     if (!rule) throw new Error(`Unknown discount rule ${id}`);

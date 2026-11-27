@@ -332,6 +332,7 @@ export class AddDiscountComponent implements OnInit {
   closeModal(): void {
     this.isModalOpen.set(false);
     this.isSaving.set(false);
+    this.editingRuleId.set(null);
   }
 
   onUnifiedFormSubmit(): void {
@@ -524,7 +525,7 @@ export class AddDiscountComponent implements OnInit {
     }
     return this.selectedDiscountCategory() === 'promo'
       ? (this.t().discCreateNewPromoCode)
-      : (this.t().discCreateAutomaticDiscountRule);
+      : (this.editingRuleId() ? this.t().discEditRule : this.t().discCreateAutomaticDiscountRule);
   }
 
   // ----------------------------------------------------
@@ -539,8 +540,23 @@ export class AddDiscountComponent implements OnInit {
   autoRuleNameEn = signal('');
   autoRuleMaxAmount = signal(100);
 
+  /** The rule being edited, or null when adding (QA: rules had no edit button, only delete). */
+  editingRuleId = signal<string | null>(null);
+
   openAddAutoRuleModal(): void {
+    this.editingRuleId.set(null);
     this.openAddModal('auto_rule');
+  }
+
+  openEditAutoRule(rule: DiscountRule): void {
+    this.openAddModal('auto_rule');
+    this.editingRuleId.set(rule.id);
+    this.autoRuleType.set(rule.ruleType === 'HoursBased' ? 'HoursBased' : 'VisitCountBased');
+    this.autoRuleThreshold.set(rule.thresholdValue);
+    this.autoRulePercentage.set(rule.discountPercentage);
+    this.autoRuleMaxAmount.set(rule.maxDiscountAmount ?? 100);
+    this.autoRuleNameAr.set(rule.nameAr || '');
+    this.autoRuleNameEn.set(rule.nameEn || '');
   }
 
   closeAddAutoRuleModal(): void {
@@ -555,20 +571,23 @@ export class AddDiscountComponent implements OnInit {
     const nameEn = this.autoRuleNameEn().trim() || (type === 'VisitCountBased' ? `Milestone: ${thresh} Visits (${pct}%)` : `Milestone: ${thresh} Study Hours (${pct}%)`);
 
     this.isSaving.set(true);
-    this.discountEngine.addRule({
+    const fields = {
       nameAr,
       nameEn,
       ruleType: type,
       thresholdValue: thresh,
       discountPercentage: pct,
       maxDiscountAmount: this.autoRuleMaxAmount() || 100,
-      isRecurringMilestone: true,
-      applicableTo: 'All',
-      isActive: true
-    }).subscribe({
+    };
+    const editingId = this.editingRuleId();
+    const save$ = editingId
+      ? this.discountEngine.updateRule(editingId, fields)
+      : this.discountEngine.addRule({ ...fields, isRecurringMilestone: true, applicableTo: 'All', isActive: true });
+    save$.subscribe({
       next: () => {
         this.isSaving.set(false);
-        this.notificationService.success(this.t().discAutomaticDiscountRuleCreatedSuccessfully);
+        this.notificationService.success(editingId ? this.t().discRuleUpdated : this.t().discAutomaticDiscountRuleCreatedSuccessfully);
+        this.editingRuleId.set(null);
         this.activeDiscountTab.set('auto_rules');
         this.closeModal();
       },

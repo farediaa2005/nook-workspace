@@ -1591,12 +1591,24 @@ export class ShowStudentComponent implements OnInit, OnDestroy {
   // Stats from service
   insideCount = this.workspaceService.insideCount;
 /** What still blocks the check-in submit button, shown next to it so the cashier knows why it is disabled. */
+  /**
+   * The student typed in check-in already has a session running (same phone). QA: the same student could
+   * be checked in twice and was then charged twice.
+   */
+  ciAlreadyInside = computed(() => {
+    const digits = (v?: string | null) => (v || '').replace(/\D/g, '');
+    const phone = digits(this.ciPhone());
+    if (phone.length < 11) return null;
+    return this.workspaceService.activeStudents().find(s => digits(s.phone) === phone) || null;
+  });
+
   ciMissing = computed<string[]>(() => {
     const missing: string[] = [];
     if (!this.ciName().trim()) missing.push(this.t().locStudentName);
     const phone = this.ciPhone().trim();
     if (!phone) missing.push(this.t().locPhoneNumber);
     else if (phone.length < 11) missing.push(this.t().loc11DigitPhoneNumber);
+    else if (this.ciAlreadyInside()) missing.push(this.t().ciAlreadyInside);
     if (!this.selectedRoomId() || !this.selectedRoom()) missing.push(this.t().locRoom);
     if (!this.isOpenSession() && !this.isTimeRangeValid()) missing.push(this.t().locCheckOutTimeAfterCheck);
     return missing;
@@ -1856,6 +1868,11 @@ export class ShowStudentComponent implements OnInit, OnDestroy {
     }
     this.ciSubmitted.set(true);
     if (!this.validateCheckIn()) {
+      return;
+    }
+
+    if (this.ciAlreadyInside()) {
+      this.workspaceService.showToast(this.t().ciAlreadyInsideToast, 'error');
       return;
     }
 

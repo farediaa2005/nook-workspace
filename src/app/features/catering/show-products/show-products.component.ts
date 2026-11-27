@@ -16,7 +16,7 @@ import { WorkspaceService } from '../../../core/services/workspace.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { CateringProduct } from '../../../core/models/catering.model';
 import { exportToCsv } from '../../../core/utils/csv.util';
-import { getTodayDateISO, parseIsoToLocalDate } from '../../../core/utils/date-time.util';
+import { getTodayDateISO } from '../../../core/utils/date-time.util';
 import { resolveImageUrl } from '../../../core/utils/image-url.util';
 import { extractApiErrorMessage } from '../../../core/utils/api-error.util';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
@@ -178,173 +178,18 @@ export class ShowProductsComponent implements OnInit {
   // View mode tab: Inventory vs Sales & Revenue
   activeViewTab = signal<'inventory' | 'sales'>('inventory');
 
-  // Edit Modal State
-  isEditModalOpen = signal<boolean>(false);
+  // Edit: the shared product window in edit mode
   productToEdit = signal<CateringProduct | null>(null);
-  editName = signal<string>('');
-  editCategory = signal<string>('Snacks');
-  editSellingPrice = signal<number | null>(null);
-  editCostPrice = signal<number | null>(null);
-  editStock = signal<number | null>(null);
-  editExpirationDate = signal<string>('');
-  editImagePreview = signal<string | null>(null);
-  editSelectedImageFile = signal<File | null>(null);
-
-  isEditSellingPriceBelowCost = computed(() => {
-    const s = this.editSellingPrice();
-    const c = this.editCostPrice();
-    return s !== null && c !== null && s > 0 && c > 0 && s < c;
-  });
-
-  // Date State for Edit Modal
-  minExpirationDate = getTodayDateISO();
-  editHasNoExpiration = signal<boolean>(false);
-  editSelectedDateValue = signal<string>('');
-
-  toggleEditNoExpiration(): void {
-    const next = !this.editHasNoExpiration();
-    this.editHasNoExpiration.set(next);
-    if (next) {
-      this.editSelectedDateValue.set('');
-      this.editExpirationDate.set('N/A');
-    } else {
-      this.editExpirationDate.set('');
-    }
-  }
-
-  onEditDatePicked(val: string): void {
-    this.editSelectedDateValue.set(val);
-    this.editHasNoExpiration.set(false);
-    this.editExpirationDate.set(val);
-  }
-
-  formatExpiryDisplay(dateStr: string): string {
-    if (!dateStr) return this.t().selectExpirationDate;
-    if (dateStr === 'N/A') return this.t().noExpirationDisplay;
-    try {
-      const parts = dateStr.split('-');
-      if (parts.length === 3) {
-        const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-        if (!isNaN(d.getTime())) {
-          const formatted = d.toLocaleDateString(this.isArabic() ? 'ar-EG' : 'en-US', {
-            year: 'numeric',
-            month: 'short',
-            day: 'numeric'
-          });
-          return `${formatted} (${dateStr})`;
-        }
-      }
-    } catch {}
-    return dateStr;
-  }
-
-  openEditDatePicker(inputEl: HTMLInputElement): void {
-    if (this.editHasNoExpiration()) return;
-    try {
-      if (typeof inputEl.showPicker === 'function') {
-        inputEl.showPicker();
-      } else {
-        inputEl.focus();
-      }
-    } catch {
-      inputEl.focus();
-    }
-  }
-
-  onEditImageFileChange(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    if (input.files && input.files[0]) {
-      const file = input.files[0];
-      this.editSelectedImageFile.set(file);
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const result = e.target?.result as string;
-        this.editImagePreview.set(result);
-      };
-      reader.readAsDataURL(file);
-    }
-  }
-
-  removeEditImage(): void {
-    const current = this.productToEdit();
-    if (current && current.id && this.authService.isAdmin() && current.image) {
-      this.cateringService.deleteProductImage(current.id).subscribe();
-    }
-    this.editSelectedImageFile.set(null);
-    this.editImagePreview.set(null);
-  }
 
   openEditModal(product: CateringProduct): void {
     if (!this.shiftService.guardActiveShift(this.t().catEditProduct)) {
       return;
     }
     this.productToEdit.set({ ...product });
-    this.editName.set(product.name);
-    this.editCategory.set(product.category);
-    this.editSellingPrice.set(product.sellingPrice);
-    this.editCostPrice.set(product.costPrice);
-    this.editStock.set(product.stock);
-
-    const exp = product.expirationDate ? product.expirationDate.trim() : '';
-    if (!exp || exp === 'N/A') {
-      this.editHasNoExpiration.set(true);
-      this.editSelectedDateValue.set('');
-      this.editExpirationDate.set('N/A');
-    } else {
-      const datePart = parseIsoToLocalDate(exp);
-      this.editHasNoExpiration.set(false);
-      this.editSelectedDateValue.set(datePart);
-      this.editExpirationDate.set(datePart);
-    }
-
-    const currentImg = product.image ? resolveImageUrl(product.image) : null;
-    this.editImagePreview.set(currentImg || null);
-    this.editSelectedImageFile.set(null);
-
-    this.isEditModalOpen.set(true);
   }
 
   closeEditModal(): void {
-    this.isEditModalOpen.set(false);
     this.productToEdit.set(null);
-    this.editImagePreview.set(null);
-    this.editSelectedImageFile.set(null);
-  }
-
-  saveEditProduct(): void {
-    const current = this.productToEdit();
-    if (!current || !this.editName().trim()) return;
-
-    const sPrice = Number(this.editSellingPrice()) || 0;
-    const cPrice = Number(this.editCostPrice()) || 0;
-    const stockVal = Number(this.editStock()) || 0;
-    const exp = this.editHasNoExpiration() || !this.editExpirationDate().trim()
-      ? 'N/A'
-      : this.editExpirationDate().trim();
-
-    const updated: CateringProduct = {
-      ...current,
-      name: this.editName().trim(),
-      category: this.editCategory(),
-      sellingPrice: sPrice,
-      costPrice: cPrice,
-      stock: stockVal,
-      expirationDate: exp,
-      marginPercent: sPrice > 0 ? Math.round(((sPrice - cPrice) / sPrice) * 100) : 0,
-      status: stockVal === 0 ? 'low_stock' : stockVal <= 10 ? 'low_stock' : 'healthy',
-      imageFile: this.editSelectedImageFile() || undefined,
-      image: this.editImagePreview() || ''
-    };
-
-    // stock typed here is applied as a change on the live stock, so sales made since the window opened stay
-    this.cateringService.saveProductEdit(updated, stockVal - current.stock, this.t().stockReasonEdit).subscribe({
-      next: () => {
-        this.closeEditModal();
-      },
-      error: (err) => {
-        this.workspaceService.showToast(extractApiErrorMessage(err, this.t().failedToUpdateProduct), 'error');
-      }
-    });
   }
 
   // ---- Stock adjustment (restock / count / damaged), POST /api/Products/{id}/adjust-stock ----

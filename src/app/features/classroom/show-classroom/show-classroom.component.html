@@ -512,7 +512,7 @@
                 [placeholder]="t().clsEnterAnySpecialNotes"
                 [ngModel]="bookingNotes()"
                 (ngModelChange)="bookingNotes.set($event)"
-                style="resize: vertical; min-height: 52px; padding-top: 8px; font-family: inherit;"
+                style="min-height: 52px; padding-top: 8px; font-family: inherit;"
               ></textarea>
             </div>
           </div>
@@ -792,7 +792,7 @@
                 @if (isRoomCurrentlyOccupied(r)) {
                   <span class="room-thumb-occupant" [title]="getRoomOccupantName(r)">{{ getRoomOccupantName(r) }}</span>
                 } @else {
-                  <span class="room-thumb-capacity">MAX {{ r.maxCapacity }}</span>
+                  <span class="room-thumb-capacity">{{ r.maxCapacity }} {{ t().resSeats }}</span>
                 }
               </div>
             </div>
@@ -1019,7 +1019,8 @@
               <span class="tiny-label">{{ t().activity }}</span>
               <strong class="activity-title">{{ activeCheckoutCard()?.activity }}</strong>
             </div>
-            <span class="status-pill-completed">{{ t().statusCompleted }}</span>
+            <!-- QA: this said "completed" before the session was paid and closed -->
+            <span class="status-pill-completed">{{ t().statusInSession }}</span>
           </div>
 
           <div class="timing-duration-row">

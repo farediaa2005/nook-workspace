@@ -1722,3 +1722,22 @@
   font-size: var(--fs-ui);
 }
 .overage-input { width: 90px; padding: 6px 8px; border: 1px solid var(--border); border-radius: var(--radius-xs); background: var(--surface); color: var(--text); }
+
+/* QA: tab labels broke onto two or three lines; they stay on one line and the bar scrolls sideways
+   when the screen is narrow */
+.settings-tabs-nav {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.tab-btn {
+  white-space: nowrap;
+  flex-shrink: 0;
+  padding: 10px 14px;
+}
+@media (max-width: 768px) {
+  .settings-tabs-nav { flex-direction: row; align-items: center; }
+}
+
+/* QA: "rate per hour" broke in the middle of "EGP / hour" */
+.rate-badge-text { white-space: nowrap; }

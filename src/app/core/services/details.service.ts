@@ -228,7 +228,8 @@ export class DetailsService {
           const email = (inst.email && inst.email !== '-') ? inst.email : (cached.email || '-');
           const specialty = (inst.specialty && inst.specialty !== '-') ? inst.specialty : (inst.specialization || cached.specialty || '-');
           const specialtyEn = inst.specialtyEn || cached.specialtyEn || specialty;
-          const affiliation = (inst.affiliation && inst.affiliation !== '-') ? inst.affiliation : (inst.workplace || cached.affiliation || '-');
+          // the server stores the instructor's place in organization (QA: the affiliation vanished after a refresh)
+          const affiliation = [inst.organization, inst.affiliation, inst.workplace, cached.affiliation].find(v => v && v !== '-') || '-';
           const affiliationEn = inst.affiliationEn || cached.affiliationEn || affiliation;
           const bio = inst.bio || cached.bio || '';
 
@@ -366,23 +367,40 @@ export class DetailsService {
   // 3. Blacklist API Methods
   // ==========================================
 
+  /**
+   * The server has no field for the block type, so a temporary block is kept as a tag at the start of its
+   * notes ("[temporary] …") and read back here. Before, every block came back as permanent (QA).
+   */
+  private static readonly TEMP_TAG = '[temporary]';
+  /** The server keeps only the reason (no severity or notes field), so a temporary ban is marked by a tag at
+   *  the start of the reason and read back from it. */
+  private static readSeverity(reason?: string | null): { severity: 'temporary' | 'permanent'; reason: string } {
+    const r = (reason || '').trim();
+    return r.startsWith(DetailsService.TEMP_TAG)
+      ? { severity: 'temporary', reason: r.slice(DetailsService.TEMP_TAG.length).trim() }
+      : { severity: 'permanent', reason: r };
+  }
+
   getBlacklist(): Observable<BlacklistRecord[]> {
     this.isLoading.set(true);
     return this.blacklistApi.getBlacklists().pipe(
       map(list => {
         const rawList = list || [];
-        const mapped: BlacklistRecord[] = rawList.map(b => ({
+        const mapped: BlacklistRecord[] = rawList.map(b => {
+          const tagged = DetailsService.readSeverity(b.reasonDetails || b.reason);
+          return {
           id: b.id,
           name: b.name || b.studentName || 'Student',
           nameEn: b.studentName || b.name,
           phone: b.studentPhone || '',
-          reason: b.reasonDetails || b.reason || 'Misconduct',
-          reasonEn: b.reason || b.reasonDetails,
+          reason: tagged.reason || 'Misconduct',
+          reasonEn: tagged.reason,
           blockedDate: b.blacklistedAt ? parseIsoToLocalDate(b.blacklistedAt) : (b.blockedAt ? parseIsoToLocalDate(b.blockedAt) : getTodayDateISO()),
-          severity: 'permanent' as const,
+          severity: tagged.severity,
+          notes: b.notes || '',
           status: (b.isActive !== false ? 'blocked' : 'resolved') as 'blocked' | 'resolved',
-          notes: b.notes || ''
-        }));
+          };
+        });
 
         this.blacklist.set(mapped);
         return mapped;
@@ -417,14 +435,15 @@ export class DetailsService {
     }
 
     this.isLoading.set(true);
+    const tagReason = dto.severity === 'temporary' ? `${DetailsService.TEMP_TAG} ${dto.reason || ''}`.trim() : dto.reason;
     return this.blacklistApi.addToBlacklist({
       studentName: dto.name,
       name: dto.name,
       studentPhone: dto.phone,
       // The API stores `reason`; 'Other' used to replace the reason that was typed in
-      reason: dto.reason,
+      reason: tagReason,
       studentId: dto.studentId && /^[0-9a-fA-F-]{36}$/.test(dto.studentId) ? dto.studentId : undefined,
-      reasonDetails: dto.reason,
+      reasonDetails: tagReason,
       notes: dto.notes
     }).pipe(
       map(b => {
@@ -435,7 +454,7 @@ export class DetailsService {
           phone: b.studentPhone || dto.phone || '',
           faculty: dto.faculty,
           college: dto.college,
-          reason: b.reasonDetails || b.reason || dto.reason,
+          reason: dto.reason,
           blockedDate: getTodayDateISO(),
           severity: dto.severity || 'permanent',
           status: 'blocked' as const,

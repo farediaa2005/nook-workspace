@@ -725,7 +725,7 @@ export class ShiftService implements OnDestroy {
           packageRevenue,
           canteenRevenue,
           otherIncome,
-          adminExpenses: pick('administrative', record.adminExpenses, adminExpenses),
+          adminExpenses: fromServer('totalExpenses') ? Number((mergedDto as any).totalExpenses) : pick('administrative', record.adminExpenses, adminExpenses),
           vodafoneCashInside: pick('vfCashInside', record.vodafoneCashInside, vfIn),
           vodafoneCashOutside: pick('vfCashOutside', record.vodafoneCashOutside, vfOut),
           instapayCashInside: pick('instapayInside', record.instapayCashInside, ipIn),
@@ -1795,11 +1795,18 @@ export class ShiftService implements OnDestroy {
     let otherRev = dto.otherIncome !== undefined ? Number(dto.otherIncome) : 0;
     let expenses: number;
 
-    if (Array.isArray(dto.items) && dto.items.length > 0) {
+    if (dto.totalExpenses != null && !isNaN(Number(dto.totalExpenses))) {
+      // The server sums the shift's expense items itself (QA: an expense named "...ضيافة وبوفيه" was read as
+      // café revenue by the keyword guess below, so the expenses card showed 0 next to a negative drawer).
+      expenses = Number(dto.totalExpenses);
+    } else if (Array.isArray(dto.items) && dto.items.length > 0) {
       const expenseItems = dto.items.filter((it: any) => {
         const cat = Number(it.category);
         const t = String(it.type || '').toLowerCase();
         const desc = String(it.item || it.description || '').toLowerCase();
+        // an item the server typed is taken as it is; the keywords are only for old untyped items
+        if (t === 'expense') return Number(it.cost ?? it.amount ?? 0) > 0;
+        if (t === 'income' || t === 'revenue') return false;
 
         // Exclude revenue descriptions that were sent due to previous checkout bug
         const isRevenueText =

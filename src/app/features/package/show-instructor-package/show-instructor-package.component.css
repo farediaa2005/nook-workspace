@@ -1245,7 +1245,7 @@ tr.row--menu-open td {
   font-family: inherit;
   font-size: var(--fs-ui);
   outline: none;
-  resize: vertical;
+  resize: none;
   min-height: 48px;
   transition: all 0.15s ease;
 }
@@ -2541,7 +2541,7 @@ tr.row--menu-open td {
   font-family: inherit;
   font-size: var(--fs-ui);
   outline: none;
-  resize: vertical;
+  resize: none;
   min-height: 64px;
   transition: all 0.15s ease;
 }

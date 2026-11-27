@@ -505,6 +505,11 @@ textarea {
   font-family: inherit;
 }
 
+/* QA: the resize handle in the corner of text areas looked broken in the forms; they keep their size */
+textarea {
+  resize: none;
+}
+
 /* ============================================================
    GLOBAL DATE & TIME PICKER ADAPTIVE ICON STYLING
    ============================================================ */
