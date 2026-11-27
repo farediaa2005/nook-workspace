@@ -2196,7 +2196,6 @@ export const dictionary: { en: Translations } = {
     wsCannotBlockInside: 'A student cannot be blocked while inside the workspace. Check them out and settle the bill first.',
     wsAlreadyBlocked: 'Student "{name}" is already on the block list!',
     wsBlockedAdded: 'Student "{name}" was blocked and added to the block list!',
-    wsStudentWasBlocked: 'Student "{name}" was blocked!',
     wsUnblocked: 'Student "{name}" was unblocked successfully!',
     wsSyncFailed: 'Could not {action} on the server: {error}. The data was reloaded from the server.',
     wsActSaveNotes: 'save the student notes',
@@ -2299,6 +2298,10 @@ export const dictionary: { en: Translations } = {
     discRuleUpdated: 'Rule updated',
     discEditRule: 'Edit automatic discount rule',
     // --- qa2b ---
-    shiftExpenseOverDrawer: 'The drawer only has {cash} EGP in cash. Pay the rest from a wallet or lower the amount.'
+    shiftExpenseOverDrawer: 'The drawer only has {cash} EGP in cash. Pay the rest from a wallet or lower the amount.',
+    // --- blacklist ---
+    blBlockEnds: 'Block ends',
+    blLiftedOn: 'Lifted on',
+    wsActBlock: 'block the student'
   }
 };

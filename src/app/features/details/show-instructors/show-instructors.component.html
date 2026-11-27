@@ -160,7 +160,10 @@
 
               <!-- Status Badge -->
               <td class="cell-center">
-                @if (ins.status === 'active') {
+                @if (ins.isBlocked) {
+                  <!-- blocked in the blacklist (the server tells us, and drops it once the block is lifted or ends) -->
+                  <app-status-badge tone="danger" [text]="t().bannedStatus" [hint]="ins.blockReason || ''"></app-status-badge>
+                } @else if (ins.status === 'active') {
                   <app-status-badge tone="success" [text]="t().active"></app-status-badge>
                 } @else {
                   <app-status-badge tone="neutral" [text]="t().inactive"></app-status-badge>

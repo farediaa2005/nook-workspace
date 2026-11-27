@@ -1,18 +1,18 @@
 import { Injectable } from '@angular/core';
 import { Observable, map } from 'rxjs';
- import { BaseApiService } from './base-api.service';
- import { API_ENDPOINTS } from '../../constants/api-endpoints';
- import { ApiResponse, extractData } from '../../models/api-response.model';
- import { BlacklistDto, CreateBlacklistDto } from '../../models/blacklist.model';
+import { BaseApiService } from './base-api.service';
+import { API_ENDPOINTS } from '../../constants/api-endpoints';
+import { ApiResponse, extractData } from '../../models/api-response.model';
+import { BlacklistDto, CreateBlacklistDto } from '../../models/blacklist.model';
 
 @Injectable({
   providedIn: 'root'
 })
 export class BlacklistApiService extends BaseApiService {
-  /** Get all blacklisted students — GET /api/Blacklists */
-  getBlacklists(): Observable<BlacklistDto[]> {
+  /** Blocked students and instructors, the lifted ones too — GET /api/Blacklists?status=all */
+  getBlacklists(status: 'active' | 'resolved' | 'all' = 'all'): Observable<BlacklistDto[]> {
     return this.get<ApiResponse<BlacklistDto[] | { items: BlacklistDto[] }>>(
-      API_ENDPOINTS.BLACKLISTS.LIST
+      API_ENDPOINTS.BLACKLISTS.LIST, { status }
     ).pipe(
       map(res => {
         if (Array.isArray(res.data)) {
@@ -23,21 +23,22 @@ export class BlacklistApiService extends BaseApiService {
     );
   }
 
-  /** Add student to blacklist — POST /api/Blacklists */
-  addToBlacklist(dto: CreateBlacklistDto | any): Observable<BlacklistDto> {
-    const payload = {
-      name: dto.name || dto.studentName,
-      reason: dto.reason || dto.reasonDetails || null,
-      blacklistedAt: dto.blacklistedAt || dto.blockedAt || new Date().toISOString(),
-      studentId: dto.studentId || null
-    };
+  /** Block a student or an instructor — POST /api/Blacklists (409 BLACKLIST_ALREADY_ACTIVE if already blocked) */
+  addToBlacklist(dto: CreateBlacklistDto): Observable<BlacklistDto> {
+    return this.post<ApiResponse<BlacklistDto>>(API_ENDPOINTS.BLACKLISTS.LIST, {
+      ...dto,
+      blacklistedAt: dto.blacklistedAt || new Date().toISOString(),
+    }).pipe(map(extractData));
+  }
 
-    return this.post<ApiResponse<BlacklistDto>>(API_ENDPOINTS.BLACKLISTS.LIST, payload).pipe(
+  /** Lift a block and keep the record — PUT /api/Blacklists/{id}/resolve */
+  resolveBlacklist(id: string, note?: string): Observable<BlacklistDto> {
+    return this.put<ApiResponse<BlacklistDto>>(API_ENDPOINTS.BLACKLISTS.RESOLVE(id), note ? { note } : {}).pipe(
       map(extractData)
     );
   }
 
-  /** Remove student from blacklist (unblock) — DELETE /api/Blacklists/{id} */
+  /** Delete the record for good (admin) — DELETE /api/Blacklists/{id} */
   removeFromBlacklist(id: string): Observable<boolean> {
     return this.delete<ApiResponse<boolean>>(API_ENDPOINTS.BLACKLISTS.BY_ID(id)).pipe(
       map(res => {
@@ -47,4 +48,3 @@ export class BlacklistApiService extends BaseApiService {
     );
   }
 }
-

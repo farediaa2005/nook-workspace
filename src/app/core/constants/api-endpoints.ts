@@ -117,6 +117,7 @@ export const API_ENDPOINTS = {
   BLACKLISTS: {
     LIST: '/api/Blacklists',
     BY_ID: (id: string) => `/api/Blacklists/${id}`,
+    RESOLVE: (id: string) => `/api/Blacklists/${id}/resolve`,
   },
 
   INSTRUCTORS: {

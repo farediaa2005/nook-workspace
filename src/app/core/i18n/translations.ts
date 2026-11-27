@@ -2198,7 +2198,6 @@ export interface Translations {
   wsCannotBlockInside: string;
   wsAlreadyBlocked: string;
   wsBlockedAdded: string;
-  wsStudentWasBlocked: string;
   wsUnblocked: string;
   wsSyncFailed: string;
   wsActSaveNotes: string;
@@ -2302,4 +2301,8 @@ export interface Translations {
   discEditRule: string;
   // --- qa2b ---
   shiftExpenseOverDrawer: string;
+  // --- blacklist ---
+  blBlockEnds: string;
+  blLiftedOn: string;
+  wsActBlock: string;
 }

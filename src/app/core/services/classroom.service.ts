@@ -1,5 +1,5 @@
 import { Injectable, signal, computed, inject, Injector } from '@angular/core';
-import { Observable, of, map, catchError, tap, forkJoin, switchMap } from 'rxjs';
+import { Observable, of, map, catchError, tap, forkJoin } from 'rxjs';
 import { ClassroomCard, ClassroomStatus, SelectableRoom, CateringProductItem, ClassroomOvertimeResult, ClassroomCheckoutPayload, AdminReservation, ClassroomDto, ClassroomDetailDto, CreateClassroomDto, UpdateClassroomDto, CheckoutClassroomDto, ReservationDto, CreateReservationDto, UpdateReservationDto, CheckReservationConflictDto, ReservationConflictCheckResultDto, CancelReservationDayDto, CreateClassroomFromReservationDto, ClassroomTypeEnum } from '../models/classroom.model';
 import { ClassroomApiService } from './api/classroom-api.service';
 import { ReservationApiService } from './api/reservation-api.service';
@@ -1013,34 +1013,20 @@ export class ClassroomService {
     );
   }
 
-  /** Delete a booking via DELETE /api/Classrooms/{id} */
   /**
-   * The server gives a catering item's stock back when the item is removed, but not when the whole session or
-   * its reservation is deleted (QA: cancelling a booking with drinks left them out of stock). So before a
-   * delete, the session's items are removed one by one. Emits how many were removed.
+   * The server puts a deleted session's drinks back in stock itself (DELETE of a session, DELETE of a
+   * reservation and cancel-day all do it in one transaction), so the café stock is only reloaded here.
    */
-  private releaseCatering(classroomIds: string[]): Observable<number> {
-    if (!classroomIds.length) return of(0);
-    return forkJoin(classroomIds.map(id => this.classroomApi.getCateringItems(id).pipe(
-      catchError(() => of([])),
-      switchMap(items => {
-        const withIds = (items || []).filter(i => i?.id);
-        return withIds.length
-          ? forkJoin(withIds.map(i => this.classroomApi.removeCateringItem(id, i.id).pipe(map(() => 1), catchError(() => of(0)))))
-          : of([] as number[]);
-      }),
-      map(done => done.reduce((a, b) => a + b, 0))
-    ))).pipe(
-      map(counts => counts.reduce((a, b) => a + b, 0)),
-      tap(n => { if (n) this.cateringService.getProducts().subscribe(); })
-    );
+  private refreshStock(): void {
+    this.cateringService.getProducts().subscribe();
   }
 
+  /** Delete a booking via DELETE /api/Classrooms/{id} */
   deleteBooking(cardId: string): Observable<boolean> {
-    return this.releaseCatering([cardId]).pipe(
-      switchMap(() => this.classroomApi.deleteClassroom(cardId)),
+    return this.classroomApi.deleteClassroom(cardId).pipe(
       tap(() => {
         this.cardsState.update(cards => cards.filter(c => c.id !== cardId));
+        this.refreshStock();
       }),
       catchError(err => {
         console.error('[ClassroomService] Error deleting classroom session:', err);
@@ -1434,14 +1420,12 @@ export class ClassroomService {
 
   /** Delete reservation via DELETE /api/Reservations/{id} */
   deleteReservation(id: string): Observable<boolean> {
-    // sessions already opened from this reservation and not checked out yet
-    const openSessions = this.cardsState()
-      .filter(c => c.reservationId === id && c.status !== 'completed')
-      .map(c => c.id);
-    return this.releaseCatering(openSessions).pipe(
-      switchMap(() => this.reservationApi.deleteReservation(id)),
+    // the server also cancels the reservation's running session and returns its drinks to stock
+    return this.reservationApi.deleteReservation(id).pipe(
       tap(() => {
         this.reservationsState.update(list => list.filter(r => r.id !== id && r.reservationId !== id));
+        this.cardsState.update(cards => cards.filter(c => !(c.reservationId === id && c.status !== 'completed')));
+        this.refreshStock();
       }),
       catchError(err => {
         if (err?.status === 404) {
@@ -1791,14 +1775,12 @@ export class ClassroomService {
    * POST /api/Reservations/{id}/cancel-day
    */
   cancelReservationDay(id: string, payload: CancelReservationDayDto): Observable<ReservationDto> {
-    const day = String(payload?.date || '').slice(0, 10);
-    const openSessions = this.cardsState()
-      .filter(c => c.reservationId === id && c.status !== 'completed' && (!day || String(c.bookingDate || '').slice(0, 10) === day))
-      .map(c => c.id);
-    return this.releaseCatering(openSessions).pipe(
-      switchMap(() => this.reservationApi.cancelDay(id, payload)),
+    // the server also cancels that day's running session and returns its drinks to stock
+    return this.reservationApi.cancelDay(id, payload).pipe(
       tap(() => {
         this.loadReservations().subscribe();
+        this.loadClassrooms().subscribe();
+        this.refreshStock();
       })
     );
   }

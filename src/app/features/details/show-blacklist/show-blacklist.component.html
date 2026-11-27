@@ -134,7 +134,7 @@
                     {{ t().permanent }}
                   </span>
                 } @else {
-                  <span class="severity-badge severity-badge--temporary">
+                  <span class="severity-badge severity-badge--temporary" [title]="record.expiresDate ? t().blBlockEnds + ': ' + record.expiresDate : ''">
                     {{ t().temporary }}
                   </span>
                 }
@@ -416,6 +416,20 @@
             <span class="details-label">{{ t().blockType }}:</span>
             <strong class="details-val">{{ det.severity === 'permanent' ? t().permanent : t().temporary }}</strong>
           </div>
+
+          @if (det.severity === 'temporary' && det.expiresDate) {
+            <div class="details-item">
+              <span class="details-label">{{ t().blBlockEnds }}:</span>
+              <strong class="details-val">{{ det.expiresDate }}</strong>
+            </div>
+          }
+
+          @if (det.status === 'resolved') {
+            <div class="details-item">
+              <span class="details-label">{{ t().blLiftedOn }}:</span>
+              <strong class="details-val">{{ det.resolvedDate || det.expiresDate || '—' }}{{ det.resolvedBy ? ' · ' + det.resolvedBy : '' }}</strong>
+            </div>
+          }
 
           <div class="details-item full-width">
             <span class="details-label">{{ t().violationReason }}:</span>

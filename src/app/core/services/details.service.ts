@@ -16,6 +16,7 @@ import {
 import { FacultyApiService } from './api/faculty-api.service';
 import { InstructorApiService } from './api/instructor-api.service';
 import { BlacklistApiService } from './api/blacklist-api.service';
+import { BlacklistDto } from '../models/blacklist.model';
 import { DiscountApiService } from './api/discount-api.service';
 import { CouponApiService } from './api/coupon-api.service';
 import { WorkspaceService } from './workspace.service';
@@ -246,7 +247,9 @@ export class DetailsService {
             totalSessions: cached.totalSessions !== undefined ? cached.totalSessions : (inst.sessionsCount || inst.totalSessions || 0),
             status: (inst.isActive === false ? 'inactive' : 'active') as 'active' | 'inactive',
             bio,
-            createdAt: inst.createdAt || new Date().toISOString()
+            createdAt: inst.createdAt || new Date().toISOString(),
+            isBlocked: !!inst.isBlocked,
+            blockReason: inst.blockReason || undefined
           };
         });
 
@@ -345,7 +348,8 @@ export class DetailsService {
         );
       }),
       map(() => true),
-      catchError(() => of(false)),
+      // no catchError: the page shows the server's reason (409 INSTRUCTOR_PHONE_EXISTS). Before, a refused
+      // edit came back as `false` and the page still said "updated".
       finalize(() => this.isLoading.set(false))
     );
   }
@@ -367,41 +371,37 @@ export class DetailsService {
   // 3. Blacklist API Methods
   // ==========================================
 
-  /**
-   * The server has no field for the block type, so a temporary block is kept as a tag at the start of its
-   * notes ("[temporary] …") and read back here. Before, every block came back as permanent (QA).
-   */
-  private static readonly TEMP_TAG = '[temporary]';
-  /** The server keeps only the reason (no severity or notes field), so a temporary ban is marked by a tag at
-   *  the start of the reason and read back from it. */
-  private static readSeverity(reason?: string | null): { severity: 'temporary' | 'permanent'; reason: string } {
-    const r = (reason || '').trim();
-    return r.startsWith(DetailsService.TEMP_TAG)
-      ? { severity: 'temporary', reason: r.slice(DetailsService.TEMP_TAG.length).trim() }
-      : { severity: 'permanent', reason: r };
+  /** A temporary block ends on its own after this many days (the block form says "30-day review"). */
+  private static readonly TEMP_BLOCK_DAYS = 30;
+
+  private static toRecord(b: BlacklistDto): BlacklistRecord {
+    const temporary = String(b.severity || '').toLowerCase() === 'temporary';
+    return {
+      id: b.id,
+      name: b.name || 'Student',
+      nameEn: b.name,
+      phone: b.phone || '',
+      reason: b.reason || 'Misconduct',
+      reasonEn: b.reason || undefined,
+      blockedDate: b.blacklistedAt ? parseIsoToLocalDate(b.blacklistedAt) : getTodayDateISO(),
+      severity: temporary ? 'temporary' : 'permanent',
+      expiresDate: b.expiresAt ? parseIsoToLocalDate(b.expiresAt) : undefined,
+      notes: b.notes || '',
+      // the server works this out: a lifted block or a temporary one past its end date is no longer active
+      status: b.isActive === false ? 'resolved' : 'blocked',
+      resolvedDate: b.resolvedAt ? parseIsoToLocalDate(b.resolvedAt) : undefined,
+      resolvedBy: b.resolvedBy || undefined,
+      resolveNote: b.resolveNote || undefined,
+      studentId: b.studentId || undefined,
+      instructorId: b.instructorId || undefined,
+    };
   }
 
   getBlacklist(): Observable<BlacklistRecord[]> {
     this.isLoading.set(true);
-    return this.blacklistApi.getBlacklists().pipe(
+    return this.blacklistApi.getBlacklists('all').pipe(
       map(list => {
-        const rawList = list || [];
-        const mapped: BlacklistRecord[] = rawList.map(b => {
-          const tagged = DetailsService.readSeverity(b.reasonDetails || b.reason);
-          return {
-          id: b.id,
-          name: b.name || b.studentName || 'Student',
-          nameEn: b.studentName || b.name,
-          phone: b.studentPhone || '',
-          reason: tagged.reason || 'Misconduct',
-          reasonEn: tagged.reason,
-          blockedDate: b.blacklistedAt ? parseIsoToLocalDate(b.blacklistedAt) : (b.blockedAt ? parseIsoToLocalDate(b.blockedAt) : getTodayDateISO()),
-          severity: tagged.severity,
-          notes: b.notes || '',
-          status: (b.isActive !== false ? 'blocked' : 'resolved') as 'blocked' | 'resolved',
-          };
-        });
-
+        const mapped = (list || []).map(DetailsService.toRecord);
         this.blacklist.set(mapped);
         return mapped;
       }),
@@ -418,47 +418,28 @@ export class DetailsService {
     this.getBlacklist().subscribe();
   }
 
+  /** Blocks a student or an instructor. The server refuses a second active block (409 BLACKLIST_ALREADY_ACTIVE). */
   addBlacklist(dto: CreateBlacklistDto): Observable<BlacklistRecord> {
-    const cleanPhone = (dto.phone || '').trim();
-    const cleanName = (dto.name || '').trim().toLowerCase();
-    const existingActiveBlock = this.blacklist().find(b =>
-      b.status === 'blocked' && (
-        (cleanPhone && b.phone && b.phone === cleanPhone) ||
-        (cleanName && b.name && b.name.trim().toLowerCase() === cleanName)
-      )
-    );
-
-    if (existingActiveBlock) {
-      const errorMsg = 'This student is already actively blocked.';
-      this.error.set(errorMsg);
-      return throwError(() => new Error(errorMsg));
-    }
+    const isGuid = (v?: string) => !!v && /^[0-9a-fA-F-]{36}$/.test(v);
+    const temporary = dto.severity === 'temporary';
+    const expiresAt = temporary ? new Date(Date.now() + DetailsService.TEMP_BLOCK_DAYS * 24 * 60 * 60 * 1000).toISOString() : null;
 
     this.isLoading.set(true);
-    const tagReason = dto.severity === 'temporary' ? `${DetailsService.TEMP_TAG} ${dto.reason || ''}`.trim() : dto.reason;
     return this.blacklistApi.addToBlacklist({
-      studentName: dto.name,
       name: dto.name,
-      studentPhone: dto.phone,
-      // The API stores `reason`; 'Other' used to replace the reason that was typed in
-      reason: tagReason,
-      studentId: dto.studentId && /^[0-9a-fA-F-]{36}$/.test(dto.studentId) ? dto.studentId : undefined,
-      reasonDetails: tagReason,
-      notes: dto.notes
+      phone: (dto.phone || '').trim() || null,
+      reason: dto.reason,
+      notes: dto.notes || null,
+      severity: temporary ? 'Temporary' : 'Permanent',
+      expiresAt,
+      studentId: isGuid(dto.studentId) ? dto.studentId : null,
+      instructorId: isGuid(dto.instructorId) ? dto.instructorId : null,
     }).pipe(
       map(b => {
         const record: BlacklistRecord = {
-          id: b.id,
-          name: b.name || b.studentName || dto.name,
-          nameEn: dto.nameEn || dto.name,
-          phone: b.studentPhone || dto.phone || '',
+          ...DetailsService.toRecord(b),
           faculty: dto.faculty,
           college: dto.college,
-          reason: dto.reason,
-          blockedDate: getTodayDateISO(),
-          severity: dto.severity || 'permanent',
-          status: 'blocked' as const,
-          notes: dto.notes
         };
         this.blacklist.update(list => [record, ...list.filter(x => x.id !== record.id)]);
         return record;
@@ -467,14 +448,18 @@ export class DetailsService {
     );
   }
 
-  resolveBlacklist(id: string): Observable<boolean> {
+  /** Lifts a block. The record stays (it shows as resolved); DELETE is only for removing it for good. */
+  resolveBlacklist(id: string, note?: string): Observable<BlacklistRecord> {
     this.isLoading.set(true);
-    return this.blacklistApi.removeFromBlacklist(id).pipe(
-      tap(() => {
-        this.blacklist.update(list => list.filter(b => b.id !== id));
+    return this.blacklistApi.resolveBlacklist(id, note).pipe(
+      map(b => {
+        const old = this.blacklist().find(x => x.id === id);
+        const record: BlacklistRecord = b?.id
+          ? { ...DetailsService.toRecord(b), faculty: old?.faculty, college: old?.college }
+          : { ...(old as BlacklistRecord), status: 'resolved', resolvedDate: getTodayDateISO() };
+        this.blacklist.update(list => list.map(x => (x.id === id ? record : x)));
+        return record;
       }),
-      map(() => true),
-      catchError(() => of(false)),
       finalize(() => this.isLoading.set(false))
     );
   }

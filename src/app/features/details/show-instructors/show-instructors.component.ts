@@ -12,6 +12,7 @@ import { CustomSelectComponent, SelectOption } from '../../../shared/components/
 
 import { DetailsService } from '../../../core/services/details.service';
 import { NotificationService } from '../../../core/services/notification.service';
+import { extractApiErrorMessage } from '../../../core/utils/api-error.util';
 import { ClassroomService } from '../../../core/services/classroom.service';
 import { Instructor } from '../../../core/models/details.model';
 import { exportToCsv } from '../../../core/utils/csv.util';
@@ -388,7 +389,7 @@ export class ShowInstructorsComponent implements OnInit {
         },
         error: (err) => {
           this.isSaving.set(false);
-          const msg = err?.error?.message || err?.message || (this.t().detFailedToSaveInstructor);
+          const msg = extractApiErrorMessage(err, this.t().detFailedToSaveInstructor);
           this.formError.set(msg);
           this.notificationService.error(msg);
         }
@@ -419,7 +420,7 @@ export class ShowInstructorsComponent implements OnInit {
         },
         error: (err) => {
           this.isSaving.set(false);
-          const msg = err?.error?.message || err?.message || (this.t().detFailedToUpdateInstructor);
+          const msg = extractApiErrorMessage(err, this.t().detFailedToUpdateInstructor);
           this.formError.set(msg);
           this.notificationService.error(msg);
         }

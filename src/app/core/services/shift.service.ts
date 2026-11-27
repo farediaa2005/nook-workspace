@@ -1274,6 +1274,11 @@ export class ShiftService implements OnDestroy {
       return this.shiftApi.addShiftItem(current.id, itemDto).pipe(
         tap(() => {
           this.fetchCurrentShiftFromApi();
+        }),
+        // refused (e.g. 400 EXPENSE_EXCEEDS_DRAWER): drop the item that was shown early by reloading the shift
+        catchError(err => {
+          this.fetchCurrentShiftFromApi();
+          return throwError(() => err);
         })
       );
     }

@@ -1,3 +1,5 @@
+/** Block type the server keeps for a blacklist record */
+export type BlacklistSeverity = 'Permanent' | 'Temporary';
 
 /** Blacklist DTO from GET /api/Blacklists */
 export interface BlacklistDto {
@@ -6,15 +8,17 @@ export interface BlacklistDto {
   reason?: string | null;
   blacklistedAt?: string | null;
   studentId?: string | null;
-  // UI and backward compatibility fields
-  studentName?: string;
-  studentPhone?: string;
-  studentEmail?: string;
-  reasonDetails?: string;
-  blockedAt?: string;
-  blockedBy?: string;
+  instructorId?: string | null;
+  phone?: string | null;
+  notes?: string | null;
+  severity?: BlacklistSeverity | string | null;
+  /** end of a temporary block */
+  expiresAt?: string | null;
+  /** false once the block is lifted or a temporary block has ended */
   isActive?: boolean;
-  notes?: string;
+  resolvedAt?: string | null;
+  resolvedBy?: string | null;
+  resolveNote?: string | null;
 }
 
 /** Create Blacklist request — POST /api/Blacklists */
@@ -23,11 +27,10 @@ export interface CreateBlacklistDto {
   reason?: string | null;
   blacklistedAt?: string | null;
   studentId?: string | null;
-  // UI and backward compatibility fields
-  studentName?: string;
-  studentPhone?: string;
-  studentEmail?: string;
-  reasonDetails?: string;
-  notes?: string;
+  instructorId?: string | null;
+  phone?: string | null;
+  notes?: string | null;
+  severity?: BlacklistSeverity;
+  /** required (and in the future) for a temporary block */
+  expiresAt?: string | null;
 }
-

@@ -2196,7 +2196,6 @@ export const dictionary: { ar: Translations } = {
     wsCannotBlockInside: 'مينفعش حظر الطالب أثناء تواجده في مساحة العمل. من فضلك خلّص الجلسة (Check-out) وتسوية الحساب الأول',
     wsAlreadyBlocked: 'الطالب "{name}" مضاف بالفعل في القائمة السوداء (Blacklist)!',
     wsBlockedAdded: 'تم حظر الطالب "{name}" وإضافته للبلاك ليست!',
-    wsStudentWasBlocked: 'تم حظر الطالب "{name}"!',
     wsUnblocked: 'تم إلغاء حظر الطالب "{name}" بنجاح!',
     wsSyncFailed: 'حصلت مشكلة في {action} على السيرفر: {error}. تم تحديث البيانات من السيرفر.',
     wsActSaveNotes: 'حفظ ملاحظات الطالب',
@@ -2299,6 +2298,10 @@ export const dictionary: { ar: Translations } = {
     discRuleUpdated: 'القاعدة اتعدلت',
     discEditRule: 'تعديل قاعدة الخصم التلقائي',
     // --- qa2b ---
-    shiftExpenseOverDrawer: 'الدرج فيه {cash} ج.م كاش بس. ادفع الباقي من محفظة أو قلّل المبلغ.'
+    shiftExpenseOverDrawer: 'الدرج فيه {cash} ج.م كاش بس. ادفع الباقي من محفظة أو قلّل المبلغ.',
+    // --- blacklist ---
+    blBlockEnds: 'الحظر بينتهي',
+    blLiftedOn: 'اتفك الحظر',
+    wsActBlock: 'حظر الطالب'
   }
 };

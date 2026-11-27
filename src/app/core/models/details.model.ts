@@ -56,6 +56,9 @@ export interface Instructor {
   status: 'active' | 'inactive';
   bio?: string;
   createdAt: string;
+  /** blocked in the blacklist right now (from the server) */
+  isBlocked?: boolean;
+  blockReason?: string;
 }
 
 // totalSessions is computed from bookings, never entered by hand.
@@ -78,11 +81,18 @@ export interface BlacklistRecord {
   reasonEn?: string;
   blockedDate: string;
   severity: 'temporary' | 'permanent';
+  /** last day of a temporary block */
+  expiresDate?: string;
   status: 'blocked' | 'resolved';
   notes?: string;
+  resolvedDate?: string;
+  resolvedBy?: string;
+  resolveNote?: string;
+  studentId?: string;
+  instructorId?: string;
 }
 
-export type CreateBlacklistDto = Omit<BlacklistRecord, 'id' | 'blockedDate' | 'status'> & { studentId?: string };
+export type CreateBlacklistDto = Omit<BlacklistRecord, 'id' | 'blockedDate' | 'status' | 'expiresDate' | 'resolvedDate' | 'resolvedBy' | 'resolveNote'>;
 
 // ==========================================
 // 4. Discount Code Domain Models & DTOs

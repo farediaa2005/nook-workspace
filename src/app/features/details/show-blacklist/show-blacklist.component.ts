@@ -14,6 +14,8 @@ import { CustomSelectComponent, SelectOption } from '../../../shared/components/
 import { DetailsService } from '../../../core/services/details.service';
 import { StudentApiService, BackendStudentDto } from '../../../core/services/api/student-api.service';
 import { BlacklistRecord } from '../../../core/models/details.model';
+import { extractApiErrorMessage } from '../../../core/utils/api-error.util';
+import { NotificationService } from '../../../core/services/notification.service';
 import { EmptyStateComponent } from '../../../shared/components/empty-state/empty-state.component';
 import { StatusBadgeComponent } from '../../../shared/components/status-badge/status-badge.component';
 export type { BlacklistRecord };
@@ -51,6 +53,7 @@ export class ShowBlacklistComponent implements OnInit {
   protected workspaceService = inject(WorkspaceService);
   private studentApi = inject(StudentApiService);
   private cdr = inject(ChangeDetectorRef);
+  private notificationService = inject(NotificationService);
 
   /** All registered students (loaded when the add modal opens); before that, only checked-in ones were searchable. */
   private registeredStudents = signal<BackendStudentDto[]>([]);
@@ -167,19 +170,9 @@ export class ShowBlacklistComponent implements OnInit {
   }
 
   loadBlacklist(): void {
+    // every record is kept, the lifted ones too (they show as resolved), so no merging by phone or name
     this.detailsService.getBlacklist().subscribe({
-      next: (list) => {
-        const seenKeys = new Set<string>();
-        const deduped: BlacklistRecord[] = [];
-        (list || []).forEach(item => {
-          const key = (item.phone || item.name || item.id).trim().toLowerCase();
-          if (!seenKeys.has(key)) {
-            seenKeys.add(key);
-            deduped.push(item);
-          }
-        });
-        this.blacklist.set(deduped);
-      },
+      next: (list) => this.blacklist.set(list || []),
       error: () => {
         this.blacklist.set([]);
       }
@@ -301,9 +294,10 @@ export class ShowBlacklistComponent implements OnInit {
       return;
     }
 
-    // only a student has a student id on the server; an instructor is blocked by name and phone
+    // the record is linked to the student or the instructor that was picked, so the server knows who is blocked
     const picked = this.allRegisteredMembers().find(m => m.id === this.selectedStudentId());
     const studentId = picked?.type === 'instructor' ? undefined : (this.selectedStudentId() || undefined);
+    const instructorId = picked?.type === 'instructor' ? picked.id : undefined;
 
     this.detailsService.addBlacklist({
       name,
@@ -315,10 +309,11 @@ export class ShowBlacklistComponent implements OnInit {
       reasonEn: reason,
       severity,
       notes,
-      studentId
+      studentId,
+      instructorId
     }).subscribe({
       next: (created) => {
-        this.blacklist.set([created, ...this.blacklist()]);
+        this.blacklist.set([created, ...this.blacklist().filter(r => r.id !== created.id)]);
 
         // Update the workspace state for a registered student (the record is already saved — no second POST)
         const matched = (this.allRegisteredMembers() as any[]).find((s: any) => s.id === studentId || s.phone === phone);
@@ -328,8 +323,9 @@ export class ShowBlacklistComponent implements OnInit {
 
         this.closeBlockModal();
       },
-      error: () => {
-        this.closeBlockModal();
+      // keep the form open and show the server's reason (409 BLACKLIST_ALREADY_ACTIVE: already blocked)
+      error: (err) => {
+        this.formError.set(extractApiErrorMessage(err, this.t().detThisStudentIsAlreadyIn));
       }
     });
   }
@@ -348,26 +344,16 @@ export class ShowBlacklistComponent implements OnInit {
   confirmUnblock(): void {
     const target = this.recordToUnblock();
     if (target) {
+      // PUT /resolve lifts the block and keeps the record, so it moves to the resolved cases
       this.detailsService.resolveBlacklist(target.id).subscribe({
-        next: (ok) => {
-          // resolveBlacklist() maps a failed DELETE to `false` — don't mark the record resolved in that case
-          if (!ok) {
-            this.closeUnblockModal();
-            return;
-          }
-          const updated = this.blacklist().map(r => {
-            if (r.id === target.id) {
-              return { ...r, status: 'resolved' as const };
-            }
-            return r;
-          });
-          this.blacklist.set(updated);
-
-          // Sync local state only — the backend record was already removed by resolveBlacklist()
+        next: (resolved) => {
+          this.blacklist.set(this.blacklist().map(r => (r.id === target.id ? resolved : r)));
+          // the block is already lifted on the server; only update the workspace screen
           this.workspaceService.unblockStudent(target.id, true);
           this.closeUnblockModal();
         },
-        error: () => {
+        error: (err) => {
+          this.notificationService.error(extractApiErrorMessage(err, this.t().connectionErrorFallback));
           this.closeUnblockModal();
         }
       });

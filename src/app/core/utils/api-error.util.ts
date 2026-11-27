@@ -1,12 +1,16 @@
 /**
  * Extracts a human-readable message from an HttpErrorResponse (or anything thrown).
- * Backend errors use the ApiResponse envelope: { message, messageAr, messageEn, errors }.
+ * Backend errors use the ApiResponse envelope: { message, messageAr, messageEn, errorCode, errors }.
  */
 export function extractApiErrorMessage(err: unknown, fallback: string): string {
   const anyErr = err as any;
   const body = anyErr?.error;
   if (body && typeof body === 'object') {
-    const msg = body.messageAr || body.message || body.messageEn || body.title;
+    // the server sends the reason in both languages; show the one the screen is in
+    const english = typeof document !== 'undefined' && document.documentElement.lang === 'en';
+    const msg = english
+      ? body.messageEn || body.message || body.messageAr || body.title
+      : body.messageAr || body.message || body.messageEn || body.title;
     if (typeof msg === 'string' && msg.trim()) return msg.trim();
     const errors = body.errors;
     if (Array.isArray(errors) && errors.length) return String(errors[0]);

@@ -675,7 +675,8 @@ export class WorkspaceService {
         console.warn('[WorkspaceService] faculties load error:', err);
         return of(null);
       })),
-      blacklists: this.blacklistApi.getBlacklists().pipe(catchError((err) => {
+      // only blocks still in force (a lifted or ended temporary block no longer stops the student)
+      blacklists: this.blacklistApi.getBlacklists('active').pipe(catchError((err) => {
         console.warn('[WorkspaceService] blacklists load error:', err);
         return of(null);
       })),
@@ -725,11 +726,11 @@ export class WorkspaceService {
         // 3. Populate blacklist state (deduplicated by studentId/phone/name)
         if (blacklists !== null) {
           const uniqueBlacklistMap = new Map<string, BlacklistRecord>();
-          (blacklists || []).forEach(b => {
+          (blacklists || []).filter(b => b.isActive !== false && !b.instructorId).forEach(b => {
             const matchedSt = (b.studentId ? this.studentMap.get(b.studentId) : null) ||
               (b.name ? Array.from(this.studentMap.values()).find(s => s.name && s.name.trim().toLowerCase() === b.name.trim().toLowerCase()) : null);
-            const name = b.name || b.studentName || matchedSt?.name || 'طالب محظور';
-            const phone = b.studentPhone || (b as any).phone || (b as any).phoneNumber || matchedSt?.phoneNumber || matchedSt?.whatsapp || '';
+            const name = b.name || matchedSt?.name || 'طالب محظور';
+            const phone = b.phone || matchedSt?.phoneNumber || matchedSt?.whatsapp || '';
             const key = (b.studentId || phone || name).trim().toLowerCase();
 
             if (!uniqueBlacklistMap.has(key)) {
@@ -907,7 +908,8 @@ export class WorkspaceService {
 
     const onCheckInError = (err: any) => {
       console.error('[WorkspaceService] Error during checkin:', err);
-      this.showToast(this.langService.tf('wsSessionSaveFailed', { error: err?.message || this.langService.t().connectionErrorFallback }), 'error');
+      // the server's own reason, e.g. 409 STUDENT_ALREADY_CHECKED_IN "this student already has a running session"
+      this.showToast(this.langService.tf('wsSessionSaveFailed', { error: extractApiErrorMessage(err, this.langService.t().connectionErrorFallback) }), 'error');
     };
 
     const executeCheckIn = (studentGuid?: string) => {
@@ -1498,6 +1500,8 @@ export class WorkspaceService {
 
     if (/^[0-9a-fA-F-]{36}$/.test(id)) {
       this.api.deleteSession(id).subscribe({
+        // the server puts the session's drinks back in stock; reload it so the café shows the right count
+        next: () => this.cateringService.getProducts().subscribe(),
         error: (err) => this.reportSyncFailure(this.langService.t().wsActDeleteSession, err)
       });
     }
@@ -1567,7 +1571,9 @@ export class WorkspaceService {
     this.blacklistApi.addToBlacklist({
       name: student.name,
       studentId: /^[0-9a-fA-F-]{36}$/.test(targetStudentId) ? targetStudentId : undefined,
+      phone: student.phone || undefined,
       reason: blockReason,
+      severity: 'Permanent',
       blacklistedAt: new Date().toISOString()
     }).subscribe({
       next: (res) => {
@@ -1585,27 +1591,14 @@ export class WorkspaceService {
         this.blacklistState.update(list => [record, ...list.filter(r => r.studentId !== targetStudentId)]);
         this.showToast(this.langService.tf('wsBlockedAdded', { name: student.name }), 'error');
       },
-      error: () => {
-        const record: BlacklistRecord = {
-          id: 'BLK-' + Date.now(),
-          studentId: targetStudentId,
-          name: student.name,
-          phone: student.phone,
-          email: student.email,
-          faculty: student.faculty,
-          college: student.college,
-          reason: blockReason,
-          blockedDate: getTodayDateISO()
-        };
-        this.blacklistState.update(list => [record, ...list.filter(r => r.studentId !== targetStudentId)]);
-        this.showToast(this.langService.tf('wsStudentWasBlocked', { name: student.name }), 'error');
-      }
+      // the server refused (for example 409 BLACKLIST_ALREADY_ACTIVE): say why and reload the real state
+      error: (err) => this.reportSyncFailure(this.langService.t().wsActBlock, err)
     });
   }
 
   /**
-   * @param skipApi pass true when the caller has already deleted the blacklist record on the
-   *                backend (avoids a second DELETE that would 404 on the removed record).
+   * Lifts the block through PUT /api/Blacklists/{id}/resolve, so the record stays in the blacklist history.
+   * @param skipApi pass true when the caller has already lifted the block on the server.
    */
   unblockStudent(recordOrStudentId: string, skipApi = false): void {
     const record = this.blacklistState().find(
@@ -1627,7 +1620,7 @@ export class WorkspaceService {
     );
 
     if (!skipApi && blacklistId && /^[0-9a-fA-F-]{36}$/.test(blacklistId)) {
-      this.blacklistApi.removeFromBlacklist(blacklistId).subscribe({
+      this.blacklistApi.resolveBlacklist(blacklistId).subscribe({
         error: (err) => this.reportSyncFailure(this.langService.t().wsActUnblock, err)
       });
     }

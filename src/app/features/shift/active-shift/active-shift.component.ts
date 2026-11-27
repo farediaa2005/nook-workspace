@@ -1,6 +1,7 @@
 import { Component, inject, signal, computed, OnInit, DestroyRef } from '@angular/core';
 import { localizeMeridiem } from '../../../core/utils/date-time.util';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { extractApiErrorMessage } from '../../../core/utils/api-error.util';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, ActivatedRoute, RouterLink } from '@angular/router';
@@ -278,7 +279,9 @@ export class ActiveShiftComponent implements OnInit {
       },
       error: (err) => {
         this.isSubmittingItem.set(false);
-        const msg = err?.error?.message || err?.message || (this.t().shiftFailedToRecordItemOn);
+        // the server's reason, e.g. "the drawer only has 130 EGP in cash"; the form stays open to fix it
+        const msg = extractApiErrorMessage(err, this.t().shiftFailedToRecordItemOn);
+        this.amountErrorMessage.set(msg);
         this.workspaceService.showToast(msg, 'error');
       }
     });
