@@ -49,6 +49,8 @@ export interface WorkspaceDto {
   wiFi?: number;
   printing?: number;
   discount?: number;
+  /** Why the discount was given, e.g. "coupon SAVE90". */
+  discountReason?: string | null;
   registration?: number;
   wallet?: number;
   type?: WorkspaceType | number;

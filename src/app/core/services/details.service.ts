@@ -19,6 +19,7 @@ import { BlacklistApiService } from './api/blacklist-api.service';
 import { BlacklistDto } from '../models/blacklist.model';
 import { DiscountApiService } from './api/discount-api.service';
 import { CouponApiService } from './api/coupon-api.service';
+import { WorkspaceApiService } from './api/workspace-api.service';
 import { WorkspaceService } from './workspace.service';
 import { parseIsoToLocalDate, getTodayDateISO } from '../utils/date-time.util';
 
@@ -41,6 +42,7 @@ export class DetailsService {
   private blacklistApi = inject(BlacklistApiService);
   private discountApi = inject(DiscountApiService);
   private couponApi = inject(CouponApiService);
+  private workspaceApi = inject(WorkspaceApiService);
   private workspaceService = inject(WorkspaceService);
 
   private instructorMemMap = new Map<string, Partial<Instructor>>();
@@ -556,6 +558,7 @@ export class DetailsService {
         }
 
         this.discounts.set(result);
+        this.loadCouponSavings(result);
         return result;
       }),
       catchError(err => {
@@ -569,6 +572,31 @@ export class DetailsService {
 
   loadDiscounts(): void {
     this.getDiscounts().subscribe();
+  }
+
+  /**
+   * Fills each used code's "money saved", so the "total discount value" card grows with every use:
+   * the amount on its redemptions (discountApplied) when the server sends it, otherwise the discount
+   * on the sessions whose reason names the code ("coupon SAVE90"; workspace checkouts save the EGP amount).
+   */
+  private loadCouponSavings(list: DiscountCode[]): void {
+    const used = list.filter(d => d.usageCount > 0);
+    if (!used.length) return;
+    forkJoin({
+      redemptions: forkJoin(used.map(d => this.couponApi.getRedemptions(d.id).pipe(catchError(() => of([]))))),
+      sessions: this.workspaceApi.getSessions({ DateFrom: '2020-01-01' }).pipe(catchError(() => of([]))),
+    }).subscribe(({ redemptions, sessions }) => {
+      const savedById = new Map<string, number>();
+      used.forEach((d, i) => {
+        const fromRedemptions = (redemptions[i] || []).reduce((s, r) => s + (Number(r.discountApplied ?? r.discountAmount) || 0), 0);
+        const codeRe = new RegExp(`\\b${d.code.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i');
+        const fromSessions = (sessions || [])
+          .filter(s => Number(s.discount) > 0 && codeRe.test(String(s.discountReason || '')))
+          .reduce((sum, s) => sum + Number(s.discount), 0);
+        savedById.set(d.id, +(fromRedemptions || fromSessions).toFixed(2));
+      });
+      this.discounts.update(ds => ds.map(d => savedById.has(d.id) ? { ...d, totalDiscountSaved: savedById.get(d.id)! } : d));
+    });
   }
 
   createDiscount(dto: CreateDiscountDto): Observable<DiscountCode> {

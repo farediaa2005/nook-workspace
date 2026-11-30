@@ -449,8 +449,10 @@
               <span class="booking-room-tag">{{ isArabic() ? res.roomNameAr : res.roomName }}</span>
               <div class="booking-meta-line">
                 <a routerLink="/details/show-instructors" class="meta-instructor instructor-link">{{ isArabic() ? res.instructorAr : res.instructor }}</a>
-                <span class="meta-dot">•</span>
-                <span class="meta-attendees">{{ res.attendees }} {{ t().seatsLabel }}</span>
+                @if (res.attendees) {
+                  <span class="meta-dot">•</span>
+                  <span class="meta-attendees">{{ res.attendees }} {{ t().seatsLabel }}</span>
+                }
               </div>
             </div>
 

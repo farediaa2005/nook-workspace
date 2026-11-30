@@ -717,9 +717,9 @@ export const dictionary: { ar: Translations } = {
     dashboardSubtitle: 'الداشبورد لمتابعة وحسابات رومات وسيشنز ورك سبيس NOOK',
     viewBookings: 'شوف كل الحجوزات',
     spaceDistribution: 'توزيع الأماكن والرومات',
-    privateDesks: 'مكاتب خاصة (Private)',
+    privateDesks: 'السايلنت زون (Silent)',
     sharedSpaces: 'شيرد سبيس (مساحات مشتركة)',
-    meetingRooms: 'ميتنج رومات واجتماعات',
+    meetingRooms: 'الرومات والكلاسات',
     createAndManageDiscounts: 'اعمل وظبط الديسكاونتس والعروض',
     fastCheckInDesc: 'تشيك إن سريع لسيشن في الورك سبيس',
     quickCheckIn: 'تشيك إن على الماشي',
@@ -1514,7 +1514,7 @@ export const dictionary: { ar: Translations } = {
     colThisMonth: 'الشهر ده',
     colThisYear: 'السنة دي',
     colTopCollege: 'أكثر كلية إقبالاً',
-    colAcrossAllColleges: 'موزعة على كافة الكليات',
+    colAcrossAllColleges: 'الوقت اللي اتقضى فعلاً جوه، لكل الكليات',
     colTotalStudents: 'إجمالي الطلاب',
     colStudents: 'طالب',
     colColleges: 'كلية مسجلة',
@@ -2302,6 +2302,11 @@ export const dictionary: { ar: Translations } = {
     // --- blacklist ---
     blBlockEnds: 'الحظر بينتهي',
     blLiftedOn: 'اتفك الحظر',
-    wsActBlock: 'حظر الطالب'
+    wsActBlock: 'حظر الطالب',
+    // --- QA 0.2 ---
+    shiftChannelsTotal: 'الإجمالي في كل القنوات',
+    // --- QA 0.2 ---
+    wsRoomFull: 'الروم دي كاملة (أقصى عدد {max}). اختار روم تانية أو استنى لحد ما حد يخرج.',
+    wsRoomFullBadge: 'كاملة'
   }
 };

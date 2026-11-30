@@ -2853,6 +2853,18 @@ tr.row--menu-open .cell-actions-td {
   max-width: 440px;
 }
 
+/* small edit windows (print pages, session cost): the body lines up with the title, the buttons bar spans the width */
+.modal-card--sm .modal-form-body {
+  padding: 18px 24px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.modal-card--sm .modal-form-body .modal-actions-footer {
+  margin: 4px -24px 0;
+}
+
 .modal-card--block,
 .modal-card--delete,
 .modal-card--edit {
@@ -4833,3 +4845,9 @@ tr.row--menu-open .cell-actions-td {
 }
 .summary-hint-warn { color: var(--danger-strong); }
 .summary-hint-info { color: var(--text-dim); }
+
+/* the room reached its max */
+.room-thumb-full {
+  color: var(--danger, #dc2626) !important;
+  font-weight: 800;
+}

@@ -225,8 +225,9 @@ export class AddDiscountComponent implements OnInit {
     this.discounts().reduce((sum, d) => sum + (d.usageCount || 0), 0)
   );
 
+  // the money saved is filled in on the service's list after the codes load (from the sessions that used them)
   totalDiscountValueCount = computed(() =>
-    this.discounts().reduce((sum, d) => sum + (d.totalDiscountSaved || 0), 0)
+    +this.detailsService.discounts().reduce((sum, d) => sum + (d.totalDiscountSaved || 0), 0).toFixed(2)
   );
 
   getUsagePercent(d: DiscountCode): number {

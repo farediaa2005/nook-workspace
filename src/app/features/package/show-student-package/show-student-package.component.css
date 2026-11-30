@@ -562,6 +562,49 @@
   white-space: nowrap;
 }
 
+/* college badge and phone, the same look as on the students page */
+.faculty-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  background: rgba(99, 102, 241, 0.15);
+  border: 1px solid rgba(99, 102, 241, 0.3);
+  color: var(--indigo-400);
+  border-radius: var(--radius-xs);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  width: fit-content;
+  white-space: nowrap;
+}
+
+:host-context([data-theme="light"]) .faculty-badge,
+[data-theme="light"] .faculty-badge {
+  background: var(--indigo-50);
+  border-color: var(--indigo-200);
+  color: var(--indigo-700);
+}
+
+.contact-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-sm);
+  text-decoration: none;
+  color: var(--text);
+  width: fit-content;
+  white-space: nowrap;
+  transition: color 0.15s ease;
+}
+
+.contact-link svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.phone-link:hover {
+  color: var(--info);
+}
+
 .pkg-title-cell {
   font-size: var(--fs-base);
   font-weight: 600;
@@ -1898,6 +1941,11 @@ tr.row--menu-open td {
 .btn-modal-cancel {
   flex: 1;
   height: 38px;
+  /* text centered like the confirm button (it inherited a right alignment with no padding) */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 16px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);

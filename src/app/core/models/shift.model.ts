@@ -34,6 +34,8 @@ export interface ShiftTransaction {
   staffName: string;
   details: string;
   timestamp: string;
+  /** When it happened (ms), used to list the newest first. */
+  at?: number;
   flowDirection?: 'inside' | 'outside' | 'none';
 }
 

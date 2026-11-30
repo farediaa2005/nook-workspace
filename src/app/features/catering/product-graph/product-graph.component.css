@@ -836,4 +836,13 @@
     padding: 5px 8px;
     justify-content: flex-start;
   }
+}/* the product photo in the top products table */
+.product-icon-wrap {
+  overflow: hidden;
+}
+
+.product-icon-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }

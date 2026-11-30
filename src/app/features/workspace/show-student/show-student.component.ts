@@ -1337,6 +1337,21 @@ export class ShowStudentComponent implements OnInit, OnDestroy {
     }
   }
 
+  /** Students inside this room now (by room, or by zone when the zone has only this one room). */
+  roomOccupancy(room: { id: string; type?: string }): number {
+    const silent = room.type === 'Silent Zone';
+    const sameZoneRooms = silent ? this.silentRooms() : this.sharedRooms();
+    return this.workspaceService.activeStudents().filter(s => {
+      if (s.roomId) return s.roomId === room.id;
+      return sameZoneRooms.length === 1 && isSilentZone(s.zone) === silent;
+    }).length;
+  }
+
+  /** True when the room has a max and it is reached. */
+  isRoomFull(room: { id: string; type?: string; capacity?: number } | null): boolean {
+    return !!room?.capacity && this.roomOccupancy(room) >= room.capacity;
+  }
+
   selectRoom(roomId: string): void {
     this.selectedRoomId.set(roomId);
   }
@@ -1896,6 +1911,15 @@ export class ShowStudentComponent implements OnInit, OnDestroy {
     if (!this.selectedRoomId() || !this.selectedRoom()) {
       this.ciRoomError.set(this.t().wsPleaseSelectARoomBefore);
       this.workspaceService.showToast(this.t().wsARoomMustBeSelected, 'error');
+      return;
+    }
+
+    // the room's max is reached: no more check-ins until someone leaves
+    if (this.isRoomFull(this.selectedRoom())) {
+      const room = this.selectedRoom()!;
+      const msg = this.t().wsRoomFull.replace('{max}', String(room.capacity));
+      this.ciRoomError.set(msg);
+      this.workspaceService.showToast(msg, 'error');
       return;
     }
 

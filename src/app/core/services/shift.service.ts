@@ -13,7 +13,7 @@ import { NotificationService } from './notification.service';
 import { AuditService } from './audit.service';
 import { ShiftDto, CreateShiftItemDto, AdminUpdateShiftDto } from '../models/shift-api.model';
 import { getSafeAvatar } from '../utils/avatar.util';
-import { parseIsoToLocal12h, parseIsoToLocalDate, getTodayDateISO } from '../utils/date-time.util';
+import { parseIsoToLocal12h, parseIsoToLocalDate, parseIsoToLocalDateObj, getTodayDateISO } from '../utils/date-time.util';
 import { extractApiErrorMessage } from '../utils/api-error.util';
 import {
   saveShiftFloats,
@@ -172,7 +172,7 @@ export class ShiftService implements OnDestroy {
     const fullTimestamp = shift.startedAt || (shift.startTime && (shift.startTime.includes('T') || shift.startTime.includes('-')) ? shift.startTime : null);
 
     if (fullTimestamp) {
-      const parsed = new Date(fullTimestamp);
+      const parsed = parseIsoToLocalDateObj(fullTimestamp); // server time is UTC without a zone
       if (!isNaN(parsed.getTime()) && parsed.getFullYear() >= 2000) {
         startDate = parsed;
       } else {
@@ -300,7 +300,8 @@ export class ShiftService implements OnDestroy {
   // Live Transaction Ledger
   readonly transactions = computed<ShiftTransaction[]>(() => {
     const current = this.currentShift();
-    return current?.transactions || [];
+    // newest first; lines without a time (the opening balance) stay at the bottom
+    return [...(current?.transactions || [])].sort((a, b) => (b.at ?? 0) - (a.at ?? 0));
   });
 
   constructor() {
@@ -467,7 +468,7 @@ export class ShiftService implements OnDestroy {
             if ((!mergedDto.items || mergedDto.items.length === 0) && totalPaid > 0) {
               liveLedger.push({
                 id: sess.id || `WS-${Date.now().toString().slice(-4)}`,
-                timestamp: parseIsoToLocal12h(sessDateStr),
+                timestamp: parseIsoToLocal12h(sessDateStr), at: parseIsoToLocalDateObj(sessDateStr).getTime(),
                 details: `محاسبة جلسة طالب (ساعات وقعدة) - ${sess.studentName || 'طالب'}`,
                 type: 'workspace',
                 paymentMethod: payMethodStr,
@@ -507,7 +508,7 @@ export class ShiftService implements OnDestroy {
             if ((!mergedDto.items || mergedDto.items.length === 0) && totalPaid > 0) {
               liveLedger.push({
                 id: cls.id || `CLS-${Date.now().toString().slice(-4)}`,
-                timestamp: parseIsoToLocal12h(clsDateStr),
+                timestamp: parseIsoToLocal12h(clsDateStr), at: parseIsoToLocalDateObj(clsDateStr).getTime(),
                 details: `إنهاء حجز قاعة - ${cls.activity || cls.title || 'قاعة'} (${cls.instructorName || 'حجز'})`,
                 type: 'classroom',
                 paymentMethod: payMethodStr,
@@ -537,7 +538,7 @@ export class ShiftService implements OnDestroy {
             if (cost > 0) {
               liveLedger.push({
                 id: pkg.id || `PKG-${Date.now().toString().slice(-4)}`,
-                timestamp: parseIsoToLocal12h(pkgDateStr),
+                timestamp: parseIsoToLocal12h(pkgDateStr), at: parseIsoToLocalDateObj(pkgDateStr).getTime(),
                 details: `شراء باقة طلاب - ${pkg.packageName || 'باقة ساعات'}`,
                 type: 'package',
                 paymentMethod: payMethodStr,
@@ -567,7 +568,7 @@ export class ShiftService implements OnDestroy {
             if (cost > 0) {
               liveLedger.push({
                 id: pkg.id || `CPKG-${Date.now().toString().slice(-4)}`,
-                timestamp: parseIsoToLocal12h(pkgDateStr),
+                timestamp: parseIsoToLocal12h(pkgDateStr), at: parseIsoToLocalDateObj(pkgDateStr).getTime(),
                 details: `شراء باقة محاضرين - ${pkg.packageName || 'باقة قاعات'}`,
                 type: 'package',
                 paymentMethod: payMethodStr,
@@ -631,7 +632,7 @@ export class ShiftService implements OnDestroy {
 
             liveLedger.push({
               id: it.id || `EXP-${Date.now().toString().slice(-4)}`,
-              timestamp: parseIsoToLocal12h(it.createdAt),
+              timestamp: parseIsoToLocal12h(it.createdAt), at: parseIsoToLocalDateObj(it.createdAt).getTime(),
               details: cleanDesc || 'مصروفات ونثريات',
               type: 'expense',
               paymentMethod: payMethodStr,
@@ -676,7 +677,7 @@ export class ShiftService implements OnDestroy {
 
             liveLedger.push({
               id: it.id || `REV-${Date.now().toString().slice(-4)}`,
-              timestamp: parseIsoToLocal12h(it.createdAt),
+              timestamp: parseIsoToLocal12h(it.createdAt), at: parseIsoToLocalDateObj(it.createdAt).getTime(),
               details: cleanDesc || 'إيراد إضافي',
               type: itemType,
               paymentMethod: payMethodStr,
@@ -1092,7 +1093,8 @@ export class ShiftService implements OnDestroy {
       ...tx,
       id: `TX-${Date.now().toString().slice(-4)}${Math.floor(10 + Math.random() * 90)}`,
       staffName: staff,
-      timestamp: formattedTime
+      timestamp: formattedTime,
+      at: tx.at ?? Date.now()
     };
 
     const current = this.currentShift();
@@ -1772,7 +1774,7 @@ export class ShiftService implements OnDestroy {
 
           return {
             id: it.id || `TX-${idx + 1}`,
-            timestamp: it.createdAt ? parseIsoToLocal12h(it.createdAt) : formattedStart,
+            timestamp: it.createdAt ? parseIsoToLocal12h(it.createdAt) : formattedStart, at: it.createdAt ? parseIsoToLocalDateObj(it.createdAt).getTime() : 0,
             details: itemDesc,
             type: resolvedType,
             paymentMethod: it.payWay === 2 ? 'vodafone' : (it.payWay === 3 ? 'instapay' : (it.payWay === 4 ? 'fawry' : 'cash')),

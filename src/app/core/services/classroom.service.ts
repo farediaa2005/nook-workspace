@@ -527,6 +527,8 @@ export class ClassroomService {
             roomId: c.roomId || roomMatch?.id,
             instructorId: insId || undefined,
             name: c.roomName || roomMatch?.name || this.langService.t().resUnknownRoom,
+            expectedAttendees: c.expectedAttendees ?? null,
+            actualAttendees: c.actualAttendees ?? null,
             activity: resolvedActivity,
             instructor: resolvedInstructor,
             phone: phoneVal,
@@ -1745,6 +1747,13 @@ export class ClassroomService {
     if (hasChanges) {
       this.cardsState.set(newCards);
     }
+  }
+
+  /** The room's seat count from the rooms list (by id, or by name), or undefined when unknown. */
+  roomCapacity(roomId?: string | null, roomName?: string | null): number | undefined {
+    const name = (roomName || '').toLowerCase();
+    const room = this.roomsState().find(r => (roomId && r.id === roomId) || (!!name && r.name.toLowerCase() === name));
+    return room?.capacity || room?.maxCapacity || undefined;
   }
 
   /** Today ISO string helper */

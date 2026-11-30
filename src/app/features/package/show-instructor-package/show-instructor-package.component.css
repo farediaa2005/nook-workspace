@@ -1895,6 +1895,11 @@ tr.row--menu-open td {
 .btn-modal-cancel {
   flex: 1;
   height: 38px;
+  /* text centered like the confirm button (it inherited a right alignment with no padding) */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 16px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);

@@ -306,9 +306,8 @@ export class ShowCollegesComponent implements OnInit {
       }
       entry.students.add(s.phone || s.name || s.id);
 
-      const mins = parseDurationMinutes(s.duration);
-      const h = mins > 0 ? mins / 60 : 1;
-      entry.hours += h;
+      // hours actually spent inside (no guessed hour for a session without a duration)
+      entry.hours += Math.max(0, parseDurationMinutes(s.duration)) / 60;
       entry.revenue += (Number(s.cost) || 0) + (Number(s.cateringTotal) || 0);
     }
 
@@ -329,7 +328,7 @@ export class ShowCollegesComponent implements OnInit {
         map.set(key, entry);
       }
       entry.students.add(p.memberPhone || p.memberNameAr || p.id);
-      entry.hours += (p.allocatedHours || 0);
+      // a package's bought hours are not used hours: the time spent is already counted from the sessions above
       entry.revenue += (p.cost || 0);
     }
 

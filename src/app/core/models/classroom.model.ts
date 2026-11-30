@@ -395,6 +395,8 @@ export interface ClassroomCard {
   hasWifi?: boolean;
   wifiCost?: number;
   actualAttendees?: number | null;
+  /** People expected in the session (from the booking). */
+  expectedAttendees?: number | null;
   paidAmount?: number;
   paymentMethod?: ClassroomPaymentMethod | string;
   checkedOutAt?: string;

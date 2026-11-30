@@ -1261,7 +1261,9 @@
                     <div class="room-thumb-info">
                       <strong class="room-thumb-name">{{ isArabic() ? r.name : (r.nameEn || r.name) }}</strong>
                       <span class="room-thumb-capacity">
-                        @if (r.capacity) { MAX {{ r.capacity }} • }
+                        @if (r.capacity) {
+                          <span [class.room-thumb-full]="isRoomFull(r)">{{ roomOccupancy(r) }}/{{ r.capacity }}@if (isRoomFull(r)) { · {{ t().wsRoomFullBadge }}}</span> •
+                        }
                         {{ r.type === 'Silent Zone' ? t().wsZoneSilent : t().wsZoneShared }}
                       </span>
                     </div>

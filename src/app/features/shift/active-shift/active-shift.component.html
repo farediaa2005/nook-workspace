@@ -130,10 +130,14 @@
 
   <!-- 1. The 4 Payment & Financial Balance Channels Section -->
   <section class="section-container">
-    <div class="section-header">
+    <div class="section-header section-header--with-total">
       <div class="section-title-wrap">
         <h2 class="section-heading">{{ t().paymentChannelsTitle }}</h2>
         <span class="section-sub">{{ t().paymentChannelsSub }}</span>
+      </div>
+      <div class="channels-total">
+        <span class="channels-total__label">{{ t().shiftChannelsTotal }}</span>
+        <span class="channels-total__value">{{ totalFinancialBalance().toFixed(2) }} <span class="currency-label">{{ currencyText() }}</span></span>
       </div>
     </div>
 

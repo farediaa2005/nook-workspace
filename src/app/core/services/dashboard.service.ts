@@ -174,7 +174,8 @@ export class DashboardService {
   /** Dynamic Space Distribution (Donut Chart Data) */
   readonly spaceDistribution = computed<SpaceDistributionMetrics>(() => {
     const students = this.workspaceService.activeStudents();
-    const classrooms = this.classroomService.cards().filter(c => c.status === 'active' || c.status === 'scheduled');
+    // people inside right now: silent zone, shared space, and rooms in session
+    const classrooms = this.classroomService.cards().filter(c => c.status === 'active');
 
     let privateCount = 0;
     let sharedCount = 0;
@@ -203,41 +204,19 @@ export class DashboardService {
     }
 
     for (const c of classrooms) {
-      meetingCount += ((c as any).capacity || 12);
+      // the people in the room: counted at checkout, else expected on the booking, else at least one
+      meetingCount += Number(c.actualAttendees) || Number(c.expectedAttendees) || 1;
     }
 
-    let basePrivate = privateCount;
-    let baseShared = sharedCount;
-    let baseMeeting = meetingCount;
-    let baseTotal = basePrivate + baseShared + baseMeeting;
+    const basePrivate = privateCount;
+    const baseShared = sharedCount;
+    const baseMeeting = meetingCount;
+    const baseTotal = basePrivate + baseShared + baseMeeting;
 
-    if (baseTotal === 0) {
-      const historyStudents = this.workspaceService.historyStudents() || [];
-      const allCards = this.classroomService.cards() || [];
-      for (const s of historyStudents) {
-        if (isStudentPrivate(s)) {
-          basePrivate++;
-        } else {
-          baseShared++;
-        }
-      }
-      for (const c of allCards) {
-        baseMeeting += ((c as any).capacity || 12);
-      }
-      baseTotal = basePrivate + baseShared + baseMeeting;
-    }
-
-    if (baseTotal === 0) {
-      const roomsCount = this.classroomService.rooms().length || 3;
-      basePrivate = 5;
-      baseShared = 15;
-      baseMeeting = roomsCount * 10;
-      baseTotal = basePrivate + baseShared + baseMeeting;
-    }
-
-    const privatePct = Math.round((basePrivate / baseTotal) * 100);
-    const sharedPct = Math.round((baseShared / baseTotal) * 100);
-    const meetingPct = Math.max(0, 100 - (privatePct + sharedPct));
+    // nobody inside → an empty ring with 0% everywhere (no made-up numbers)
+    const privatePct = baseTotal ? Math.round((basePrivate / baseTotal) * 100) : 0;
+    const sharedPct = baseTotal ? Math.round((baseShared / baseTotal) * 100) : 0;
+    const meetingPct = baseTotal ? Math.max(0, 100 - (privatePct + sharedPct)) : 0;
 
     const circum = 251.33; // 2 * PI * 40
     const privateDash = +((privatePct / 100) * circum).toFixed(1);
@@ -502,7 +481,8 @@ export class DashboardService {
         instructor: c.instructor || '-',
         instructorAr: this.langService.formatNameLocale(c.instructor || '-'),
         timeSlot: `${this.langService.formatTimeLocale(c.startTime || '')} - ${this.langService.formatTimeLocale(c.endTime || '')}`,
-        attendees: (c as any).studentsCount || (c as any).capacity || (c as any).maxCapacity || (c as any).attendees || 20,
+        // the room's seats (from the rooms list), not a made-up 20
+        attendees: this.classroomService.roomCapacity(c.roomId, c.name) ?? 0,
         status: c.status === 'active' ? 'in_progress' : 'upcoming'
       }));
     }
@@ -520,7 +500,10 @@ export class DashboardService {
         return {
           id: st.id,
           name: this.langService.formatNameLocale(st.name),
-          spaceOrFaculty: st.faculty || st.college || this.t().sharedSpace,
+          // where the student sits now (zone), not the college
+          spaceOrFaculty: isSilentZone(st.zone)
+            ? this.t().wsSilentZone2
+            : this.t().wsSharedSpace2,
           checkInTime: this.langService.formatTimeLocale(st.checkInTime || '-'),
           duration: this.langService.formatDurationLocale(liveDur)
         };

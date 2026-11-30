@@ -756,6 +756,7 @@ export class ClassroomReservationsComponent implements OnInit, AfterViewInit, On
       notes: card.notes || card.note || null,
       activity: card.activity,
       classroom: card.name,
+      capacity: this.classroomService.roomCapacity(card.roomId, card.name),
       date: bookingDateStr === this.classroomService.getTodayDateISO() ? 'Today' : bookingDateStr,
       fullDate: fullDateStr,
       startTime: startTime24,

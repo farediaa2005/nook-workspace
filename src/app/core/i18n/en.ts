@@ -718,9 +718,9 @@ export const dictionary: { en: Translations } = {
     dashboardSubtitle: 'Monitoring and analytics dashboard for managing NOOK Workspace spaces and bookings',
     viewBookings: 'View Bookings',
     spaceDistribution: 'Space distribution',
-    privateDesks: 'Private desks',
+    privateDesks: 'Silent zone',
     sharedSpaces: 'Shared',
-    meetingRooms: 'Meeting rooms',
+    meetingRooms: 'Rooms & classes',
     createAndManageDiscounts: 'Create & manage promotional discounts',
     fastCheckInDesc: 'Fast check-in for workspace session',
     quickCheckIn: 'Quick Check-in',
@@ -1514,7 +1514,7 @@ export const dictionary: { en: Translations } = {
     colThisMonth: 'This Month',
     colThisYear: 'This Year',
     colTopCollege: 'Top College',
-    colAcrossAllColleges: 'Across all colleges',
+    colAcrossAllColleges: 'Time actually spent inside, all colleges',
     colTotalStudents: 'Total Students',
     colStudents: 'students',
     colColleges: 'colleges',
@@ -2302,6 +2302,11 @@ export const dictionary: { en: Translations } = {
     // --- blacklist ---
     blBlockEnds: 'Block ends',
     blLiftedOn: 'Lifted on',
-    wsActBlock: 'block the student'
+    wsActBlock: 'block the student',
+    // --- QA 0.2 ---
+    shiftChannelsTotal: 'Total in all channels',
+    // --- QA 0.2 ---
+    wsRoomFull: 'This room is full ({max} max). Pick another room or wait until someone leaves.',
+    wsRoomFullBadge: 'Full'
   }
 };

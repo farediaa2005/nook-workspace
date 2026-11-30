@@ -101,6 +101,8 @@ export interface TopSellingProduct {
   icon: string;
   qty: number;
   revenue: number;
+  /** The product's photo, when it has one. */
+  image?: string;
 }
 
 export interface CategoryRevenue {

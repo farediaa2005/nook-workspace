@@ -9,6 +9,7 @@ import { CategoryRevenue, TopSellingProduct } from '../../../core/models/caterin
 import { CateringPosModalComponent } from '../components/catering-pos-modal/catering-pos-modal.component';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 import { syncTabWithUrl } from '../../../core/utils/tab-url.util';
+import { resolveImageUrl } from '../../../core/utils/image-url.util';
 
 type TimeFilterPeriod = 'today' | 'week' | 'month';
 
@@ -73,8 +74,20 @@ export class ProductGraphComponent implements OnInit {
   avgOrderValue = this.cafe.avgOrderValue;
 
   // Top products for the period
-  topProducts = computed<TopSellingProduct[]>(() =>
-    this.cafe.byProduct().slice(0, 10).map((p, i) => ({ rank: i + 1, name: p.name, nameAr: p.name, category: p.category, categoryAr: p.category, icon: 'coffee', qty: p.qty, revenue: p.revenue })));
+  topProducts = computed<TopSellingProduct[]>(() => {
+    const products = this.cateringService.products();
+    return this.cafe.byProduct().slice(0, 10).map((p, i) => {
+      // the product's photo from the menu, like on the products page
+      const prod = products.find(x => x.name.trim().toLowerCase() === p.name.trim().toLowerCase());
+      return { rank: i + 1, name: p.name, nameAr: p.name, category: p.category, categoryAr: p.category, icon: 'coffee', qty: p.qty, revenue: p.revenue, image: resolveImageUrl(prod?.image) || undefined };
+    });
+  });
+
+  /** Product photos that failed to load (shown as the icon instead). */
+  failedImages = signal<Set<string>>(new Set());
+  onImageError(name: string): void {
+    this.failedImages.update(s => new Set(s).add(name));
+  }
 
   // Revenue per category for the period
   categoryRevenue = computed<CategoryRevenue[]>(() => {

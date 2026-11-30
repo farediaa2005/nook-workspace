@@ -78,7 +78,7 @@ describe('DashboardService - Space Distribution (NOOK-DEV-09 & NOOK-FEAT-04)', (
     ]);
 
     classroomCardsSignal.set([
-      { id: 'c-1', status: 'active', capacity: 3 }
+      { id: 'c-1', status: 'active', capacity: 10, expectedAttendees: 3 }
     ]);
 
     const dist = service.spaceDistribution();
@@ -118,7 +118,7 @@ describe('DashboardService - Space Distribution (NOOK-DEV-09 & NOOK-FEAT-04)', (
     ]);
 
     classroomCardsSignal.set([
-      { id: 'c-1', status: 'active', capacity: 2 }
+      { id: 'c-1', status: 'active', capacity: 10, actualAttendees: 2 }
     ]);
 
     const dist = service.spaceDistribution();
@@ -130,5 +130,17 @@ describe('DashboardService - Space Distribution (NOOK-DEV-09 & NOOK-FEAT-04)', (
     expect(dist.privatePct).toBe(25);
     expect(dist.sharedPct).toBe(25);
     expect(dist.meetingPct).toBe(50);
+  });
+
+  it('shows an empty ring (0% everywhere) when nobody is inside, with no made-up numbers', () => {
+    activeStudentsSignal.set([]);
+    classroomCardsSignal.set([{ id: 'c-2', status: 'scheduled', capacity: 10 }]);
+
+    const dist = service.spaceDistribution();
+
+    expect([dist.privateCount, dist.sharedCount, dist.meetingCount]).toEqual([0, 0, 0]);
+    expect(dist.privatePct).toBe(0);
+    expect(dist.sharedPct).toBe(0);
+    expect(dist.meetingPct).toBe(0);
   });
 });

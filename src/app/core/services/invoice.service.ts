@@ -335,11 +335,24 @@ export class InvoiceService {
       color: #64748b;
       font-weight: 600;
     }
+    /* money: the number in the Latin font, the currency in the Arabic font with a small gap */
+    .amt {
+      font-family: 'Plus Jakarta Sans', 'Cairo', sans-serif;
+      unicode-bidi: isolate;
+    }
+    .cur {
+      font-family: 'Cairo', 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.85em;
+      font-weight: 700;
+      margin-inline-start: 3px;
+      white-space: nowrap;
+    }
     .totals-table .total-val {
       text-align: ${isAr ? 'left' : 'right'};
       font-weight: 700;
       color: #0f172a;
-      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-family: 'Plus Jakarta Sans', 'Cairo', sans-serif;
+      white-space: nowrap;
     }
     .grand-total-row td {
       border-top: 2px solid #f5b921 !important;
@@ -525,8 +538,8 @@ export class InvoiceService {
               ${item.type === 'catering' ? `<span class="badge-item badge-item--catering">${this.langService.t().locCatering}</span>` : ''}
             </td>
             <td class="col-qty">${item.quantity}</td>
-            <td class="col-price">${item.unitPrice.toFixed(2)} ${this.langService.t().egp}</td>
-            <td class="col-total"><strong>${item.totalPrice.toFixed(2)} ${this.langService.t().egp}</strong></td>
+            <td class="col-price"><bdi class="amt">${item.unitPrice.toFixed(2)}</bdi> <span class="cur">${this.langService.t().egp}</span></td>
+            <td class="col-total"><strong><bdi class="amt">${item.totalPrice.toFixed(2)}</bdi> <span class="cur">${this.langService.t().egp}</span></strong></td>
           </tr>
         `
           )
@@ -548,13 +561,13 @@ export class InvoiceService {
         ${invoice.amountReceived > 0 ? `
         <div class="payment-summary-row">
           <span>${this.langService.t().locAmountReceived}</span>
-          <strong>${invoice.amountReceived.toFixed(2)} ${this.langService.t().egp}</strong>
+          <strong><bdi class="amt">${invoice.amountReceived.toFixed(2)}</bdi> <span class="cur">${this.langService.t().egp}</span></strong>
         </div>
         ` : ''}
         ${invoice.changeDue > 0 ? `
         <div class="payment-summary-row">
           <span>${this.langService.t().locChangeReturned}</span>
-          <strong style="color: #10b981;">${invoice.changeDue.toFixed(2)} ${this.langService.t().egp}</strong>
+          <strong style="color: #10b981;"><bdi class="amt">${invoice.changeDue.toFixed(2)}</bdi> <span class="cur">${this.langService.t().egp}</span></strong>
         </div>
         ` : ''}
       </div>
@@ -562,21 +575,21 @@ export class InvoiceService {
       <table class="totals-table">
         <tr>
           <td class="total-label">${this.langService.t().locSubtotal}</td>
-          <td class="total-val">${invoice.subtotal.toFixed(2)} ${this.langService.t().egp}</td>
+          <td class="total-val"><bdi class="amt">${invoice.subtotal.toFixed(2)}</bdi> <span class="cur">${this.langService.t().egp}</span></td>
         </tr>
         ${
           invoice.discountAmount > 0
             ? `
         <tr>
           <td class="total-label" style="color: #dc2626;">${isAr ? `الخصم المطبق ${invoice.discountReason ? `(${invoice.discountReason})` : ''}:` : `Discount Applied ${invoice.discountReason ? `(${invoice.discountReason})` : ''}:`}</td>
-          <td class="total-val" style="color: #dc2626;">-${invoice.discountAmount.toFixed(2)} ${this.langService.t().egp}</td>
+          <td class="total-val" style="color: #dc2626;"><bdi class="amt">-${invoice.discountAmount.toFixed(2)}</bdi> <span class="cur">${this.langService.t().egp}</span></td>
         </tr>
         `
             : ''
         }
         <tr class="grand-total-row">
           <td class="total-label">${this.langService.t().locGrandTotal}</td>
-          <td class="total-val">${invoice.finalTotal.toFixed(2)} ${this.langService.t().egp}</td>
+          <td class="total-val"><bdi class="amt">${invoice.finalTotal.toFixed(2)}</bdi> <span class="cur">${this.langService.t().egp}</span></td>
         </tr>
       </table>
     </div>

@@ -2305,4 +2305,9 @@ export interface Translations {
   blBlockEnds: string;
   blLiftedOn: string;
   wsActBlock: string;
+  // --- QA 0.2 ---
+  shiftChannelsTotal: string;
+  // --- QA 0.2 ---
+  wsRoomFull: string;
+  wsRoomFullBadge: string;
 }

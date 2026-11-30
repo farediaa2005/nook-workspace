@@ -1886,9 +1886,10 @@
   cursor: pointer;
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   box-sizing: border-box !important;
-  height: 108px !important;
+  /* grows to fit the name and the seats under the photo (a fixed 108px made them overlap) */
+  height: auto !important;
   min-height: 108px !important;
-  max-height: 108px !important;
+  max-height: none !important;
   overflow: hidden !important;
 }
 
