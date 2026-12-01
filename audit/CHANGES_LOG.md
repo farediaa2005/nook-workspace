@@ -926,3 +926,23 @@ From the tests on 2026-11-11, after the backend change "تقرير تعديلا�
 - **Cross-role flows not re-created in Part D:** they create real records on the live server. See Part D.
 - **Lint warnings:** 1,216 → 569 in C8-01, with 0 errors. The 569 left are `any` reads of server fields; they wait for the API description (Backend requests, item 10).
 - **Large custom dialogs** (check-in, checkout, cafe sales, room booking, reservation form, student analytics): moving them into a generic modal would mean redesigning them. They stay as they are; only their buttons and colors follow the standard.
+
+## Audit round 3 (2026-12-01, `mariem` @ `2a4e0ad` → `5159d6d`)
+
+Full QA audit at Standard depth (report: `audit/AUDIT_REPORT.md`, data: `audit/findings.json`). Signed by Fares Diaa.
+
+| ID | Cause | What changed | Files | Commit | Test added | Retest |
+|---|---|---|---|---|---|---|
+| PAY-01 | The pay button's `isProcessing` was never set; room checkout had no in-flight lock; writes are not de-duplicated | `runOnce()` locks student and room checkout while the request runs; package sale ignores a second click after the window closed | run-once.util.ts, show-student, show-classroom (.ts/.html), package-page.base.ts | `2bd2cdd` | run-once.util.spec.ts (3) | Double click → one checkout, shift charged once (student and room) |
+| SEC-01 | Invoice HTML built with template strings and `document.write`, no escaping | `escapeHtmlDeep()` on the invoice data before it is written | html-escape.util.ts, invoice.service.ts | `f20ac11` | invoice.service.spec.ts (3) | `<i id="xss-probe">` comes out as `&lt;i …&gt;` |
+| SHF-01 | Open-shift drawer summed locally, missing cash wallet top-ups and wallet-paid revenue | Drawer = server `expectedCash` + local changes since the load; local sum only as a fallback | shift-balance.util.ts, shift.service.ts, shift.model.ts | `a93b1e9` | drawer-cash.spec.ts (4), date-time.util.spec.ts (2) | Page = server (127.5, then 177.5) |
+| SHF-02 | Server keeps a deleted paid record's money on the shift | Warning in the delete dialogs of paid student sessions, room sessions and packages | show-student (.html/.css), package-page.base.ts, classroom-reservations.html, i18n | `30dfae5` | – | Warning shown; server part requested |
+| DEP-01 | Angular 21.2.21 had router security advisories | Angular 21.2.26, build tools 21.2.31 | package.json, package-lock.json | `2c3429a` | – | npm audit --omit=dev: 0; build + 129 tests |
+| CODE-01 | Old enum copies with wrong numbers | Replaced with a pointer to backend-enums.ts | workspace-session.model.ts | `5159d6d` | – | Type-check |
+| CODE-02 | Dialog with click but no keyboard handler | Escape closes the stock dialog | show-products.component.html | `5159d6d` | – | Lint 560 → 559 |
+| SEC-02 | No security headers | X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy | nook-workspace/vercel.json | nook-workspace | – | curl -I after deploy |
+
+Notes:
+- PAY-01: the lock is in the page, not in the service, so other callers of `checkOutStudent` keep their own flow; the server should still refuse a checkout of a closed session (409).
+- SHF-01: the server number is used together with the local change since the load, because some screens add a line to the shift before the next reload.
+- Not changed on purpose: UI-01 (shared modals, size L), the 559 `any` warnings, FEAT-01 (mobile — not this project), DEC-01 (full-hour rule is intended).
