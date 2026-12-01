@@ -24,6 +24,7 @@ import { isSelfReservation } from '../../../core/utils/reservation-conflict.util
 import { RoomPricingService } from '../../../core/services/room-pricing.service';
 import { roomAvailability } from '../../../core/services/room-availability';
 import { extractApiErrorMessage } from '../../../core/utils/api-error.util';
+import { runOnce } from '../../../core/utils/run-once.util';
 import {
   normalizeArabicDigits,
   sanitizePhoneInput,
@@ -2120,8 +2121,11 @@ export class ShowClassroomComponent implements OnInit, OnDestroy {
     this.isDiscountSectionOpen.set(false);
   }
 
+  /** True while a room checkout request is on its way to the server. */
+  isCheckingOut = signal(false);
+
   confirmProcessCheckout(): void {
-    if (!this.isCheckoutPaymentValid()) return;
+    if (!this.isCheckoutPaymentValid() || this.isCheckingOut()) return;
 
     const currentCard = this.activeCheckoutCard();
     if (currentCard) {
@@ -2157,8 +2161,8 @@ export class ShowClassroomComponent implements OnInit, OnDestroy {
       const paymentMethod = isPkg && finalAmt === 0 ? 'package' : this.checkoutPaymentMethod();
       const change = this.checkoutChangeDue();
 
-      // 2. Checkout room (records shift transaction and updates backend)
-      this.classroomService.checkoutRoom(currentCard.id, {
+      // 2. Checkout room (records shift transaction and updates backend), one request at a time
+      runOnce(this.isCheckingOut, () => this.classroomService.checkoutRoom(currentCard.id, {
         cardId: currentCard.id,
         roomRate: rate,
         durationHours: dur,
@@ -2170,7 +2174,7 @@ export class ShowClassroomComponent implements OnInit, OnDestroy {
         amountReceived: received,
         finalAmount: finalAmt,
         changeDue: change
-      }).subscribe({
+      })).subscribe({
         next: () => {
           deductPackageHours();
           this.workspaceService.showToast(this.t().clsClassroomCheckedOutSuccessfully, 'success');

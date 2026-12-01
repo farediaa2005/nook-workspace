@@ -26,6 +26,7 @@ import { generateAvatarSvg, getSafeAvatar } from '../../../core/utils/avatar.uti
 import { exportToCsv } from '../../../core/utils/csv.util';
 import { CouponApiService } from '../../../core/services/api/coupon-api.service';
 import { extractApiErrorMessage } from '../../../core/utils/api-error.util';
+import { runOnce } from '../../../core/utils/run-once.util';
 import { normalizeArabicDigits, sanitizePhoneInput, toEgyptianLocalPhone, validateNameError, validatePhoneError, validateEmailError } from '../../../core/utils/validators.util';
 import { isSilentZone, zoneFor } from '../../../core/constants/backend-enums';
 
@@ -1561,10 +1562,15 @@ export class ShowStudentComponent implements OnInit, OnDestroy {
         selectedMethod: this.coPaymentMethod(),
         amountReceived: this.coAmountReceived(),
         changeDue: this.coChangeDue(),
-        buttonText: this.t().wsProcessPaymentFreeRoom
+        buttonText: this.t().wsProcessPaymentFreeRoom,
+        // the pay button stays disabled while the checkout is being sent (no double charge)
+        isProcessing: this.isCheckingOut()
       }
     };
   });
+
+  /** True while a checkout request is on its way to the server. */
+  isCheckingOut = signal(false);
 
   // ----------------------------------------------------
   // 3. OTHER MODALS (Delete, Block, Edit)
@@ -2564,7 +2570,8 @@ export class ShowStudentComponent implements OnInit, OnDestroy {
       const isPackageBilling = paymentMethod === 'package' || student.billingType === 'package' || !!matchedPkg;
       const couponCode = this.coCouponApplied() ? this.coCouponInput().trim().toUpperCase() : '';
 
-      this.workspaceService.checkOutStudent(student.id, {
+      // one checkout at a time: a second click while this one is on its way does nothing
+      runOnce(this.isCheckingOut, () => this.workspaceService.checkOutStudent(student.id, {
         paymentMethod,
         totalCost: finalTotal,
         amountReceived: received,
@@ -2584,7 +2591,7 @@ export class ShowStudentComponent implements OnInit, OnDestroy {
         ].filter(Boolean).join(' + ') || undefined,
         cateringAmount: Number(this.coCateringTotal() || student.cateringTotal || 0),
         printingAmount: Number(this.coPrintingTotal() || 0)
-      }).subscribe((ok) => {
+      })).subscribe((ok) => {
         // On failure the service already showed the error; keep the modal open.
         if (!ok) return;
 

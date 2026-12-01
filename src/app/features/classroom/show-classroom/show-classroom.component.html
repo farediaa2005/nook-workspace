@@ -1308,7 +1308,7 @@
 
           <!-- Action Button for Package -->
           <button type="button" class="btn btn--primary btn-process-checkout"
-            style="width: 100%; margin-top: 10px; cursor: pointer;" (click)="confirmProcessCheckout()">
+            [disabled]="isCheckingOut()" style="width: 100%; margin-top: 10px; cursor: pointer;" (click)="confirmProcessCheckout()">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="process-icon">
               <circle cx="12" cy="12" r="10"></circle>
               <polyline points="9 12 11 14 15 10"></polyline>
@@ -1385,9 +1385,9 @@
           </div>
 
           <!-- Action Button -->
-          <button type="button" class="btn btn--primary btn-process-checkout" [disabled]="!isCheckoutPaymentValid()"
-            [style.opacity]="!isCheckoutPaymentValid() ? '0.5' : '1'"
-            [style.cursor]="!isCheckoutPaymentValid() ? 'not-allowed' : 'pointer'" (click)="confirmProcessCheckout()">
+          <button type="button" class="btn btn--primary btn-process-checkout" [disabled]="!isCheckoutPaymentValid() || isCheckingOut()"
+            [style.opacity]="!isCheckoutPaymentValid() || isCheckingOut() ? '0.5' : '1'"
+            [style.cursor]="!isCheckoutPaymentValid() || isCheckingOut() ? 'not-allowed' : 'pointer'" (click)="confirmProcessCheckout()">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="process-icon">
               <circle cx="12" cy="12" r="10"></circle>
               <polyline points="9 12 11 14 15 10"></polyline>

@@ -541,6 +541,8 @@ export abstract class PackagePageBase implements OnInit {
   }
 
   confirmSellPackage(): void {
+    // a second click after the first one sold the package and closed the window does nothing
+    if (!this.isSellModalOpen()) return;
     if (!this.shiftService.guardActiveShift(this.t()[this.config.sellTitleKey])) {
       return;
     }
