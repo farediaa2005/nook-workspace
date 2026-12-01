@@ -1836,6 +1836,9 @@
           {{ t().wsAreYouSureYouWant }}
           <strong>{{ studentToDelete()?.name }}</strong>؟
         </p>
+        @if (studentToDelete()?.status === 'completed') {
+          <p class="paid-delete-warning" role="alert">{{ t().paidDeleteKeepsShiftMoney }}</p>
+        }
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" (click)="closeDeleteModal()">{{ t().cancel }}</button>

@@ -1463,7 +1463,7 @@
   <app-confirm-dialog
     [isOpen]="true"
     [title]="delRes.isClassroomSession ? t().resDeleteSessionTitle : t().resDeleteReservationTitle"
-    [message]="delRes.isClassroomSession ? t().resDeleteSessionMessage : (delRes.isRecurring ? t().resDeleteRecurringMessage : t().resDeleteReservationMessage)"
+    [message]="(delRes.isClassroomSession ? t().resDeleteSessionMessage : (delRes.isRecurring ? t().resDeleteRecurringMessage : t().resDeleteReservationMessage)) + (delRes.status === 'completed' ? ' ' + t().paidDeleteKeepsShiftMoney : '')"
     [cancelLabel]="t().resCancel3"
     [confirmLabel]="delRes.isClassroomSession ? t().resConfirmDeleteSession : t().resConfirmDeleteReservation"
     [loading]="isDeleting()"

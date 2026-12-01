@@ -2307,6 +2307,8 @@ export const dictionary: { ar: Translations } = {
     shiftChannelsTotal: 'الإجمالي في كل القنوات',
     // --- QA 0.2 ---
     wsRoomFull: 'الروم دي كاملة (أقصى عدد {max}). اختار روم تانية أو استنى لحد ما حد يخرج.',
-    wsRoomFullBadge: 'كاملة'
+    wsRoomFullBadge: 'كاملة',
+    // --- audit r3 ---
+    paidDeleteKeepsShiftMoney: 'ده اتدفع خلاص: مسحه مش بيشيل فلوسه من الشيفت. لو عايز ترجّع فلوس، سجّلها مصروف في الشيفت.'
   }
 };

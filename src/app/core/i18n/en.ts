@@ -2307,6 +2307,8 @@ export const dictionary: { en: Translations } = {
     shiftChannelsTotal: 'Total in all channels',
     // --- QA 0.2 ---
     wsRoomFull: 'This room is full ({max} max). Pick another room or wait until someone leaves.',
-    wsRoomFullBadge: 'Full'
+    wsRoomFullBadge: 'Full',
+    // --- audit r3 ---
+    paidDeleteKeepsShiftMoney: 'This was already paid: deleting it does not take its money off the shift. To return money, add an expense on the shift.'
   }
 };

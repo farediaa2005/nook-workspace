@@ -4851,3 +4851,15 @@ tr.row--menu-open .cell-actions-td {
   color: var(--danger, #dc2626) !important;
   font-weight: 800;
 }
+
+/* deleting a paid session: its money stays on the shift */
+.paid-delete-warning {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-xs);
+  background: var(--warning-bg, rgba(245, 185, 33, 0.12));
+  border: 1px solid rgba(245, 185, 33, 0.35);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+}

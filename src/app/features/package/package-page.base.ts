@@ -294,9 +294,12 @@ export abstract class PackagePageBase implements OnInit {
   deleteMessage(pkg: PackageItem): string {
     const ar = this.isArabic();
     const member = ar ? pkg.memberNameAr : pkg.memberNameEn;
-    if (member && member !== '-') return this.langService.tf(this.config.deletePackageOfKey, { name: member });
     const name = (ar ? pkg.packageNameAr || pkg.packageNameEn : pkg.packageNameEn || pkg.packageNameAr) || this.t().pkgThisPackage;
-    return this.langService.tf('pkgDeletePackageNamed', { name });
+    const question = member && member !== '-'
+      ? this.langService.tf(this.config.deletePackageOfKey, { name: member })
+      : this.langService.tf('pkgDeletePackageNamed', { name });
+    // a paid package's money stays on the shift after the delete (the server does not take it back)
+    return (pkg.cost || 0) > 0 ? `${question} ${this.t().paidDeleteKeepsShiftMoney}` : question;
   }
 
   // Filtered packages of this page's type

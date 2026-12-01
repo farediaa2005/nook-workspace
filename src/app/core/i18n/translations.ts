@@ -2310,4 +2310,6 @@ export interface Translations {
   // --- QA 0.2 ---
   wsRoomFull: string;
   wsRoomFullBadge: string;
+  // --- audit r3 ---
+  paidDeleteKeepsShiftMoney: string;
 }
