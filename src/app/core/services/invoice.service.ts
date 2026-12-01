@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { InvoiceData } from '../models/invoice.model';
 import { LanguageService } from './language.service';
 import { AuthService } from './auth.service';
+import { escapeHtmlDeep } from '../utils/html-escape.util';
 
 @Injectable({
   providedIn: 'root'
@@ -24,7 +25,10 @@ export class InvoiceService {
    * Opens a dedicated print preview window or prints via a hidden iframe
    * with complete Nook brand styling, classroom-focused details, and PDF-ready formatting.
    */
-  printInvoice(invoice: InvoiceData): void {
+  printInvoice(data: InvoiceData): void {
+    // Names, room, activity, products and the discount reason come from people (students set their own
+    // name in the mobile app), so every text value is escaped before it is written into the HTML below.
+    const invoice = escapeHtmlDeep(data);
     const isAr = this.langService.isArabic();
     const dir = isAr ? 'rtl' : 'ltr';
 
