@@ -68,6 +68,10 @@ export interface ShiftRecord {
   walletTopUps?: number;
   /** Revenue paid from wallets (backend `walletPaidRevenue`). */
   walletPaidRevenue?: number;
+  /** Cash that should be in the drawer, as the server counts it (backend `expectedCash`). */
+  serverExpectedCash?: number;
+  /** The local drawer sum at the moment serverExpectedCash was loaded (to add later local changes). */
+  serverCashBase?: number;
   adminExpenses?: number;
 
   // 4 Payment Channels Flows

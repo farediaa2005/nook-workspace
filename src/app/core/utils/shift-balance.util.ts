@@ -1,3 +1,5 @@
+import { ShiftRecord } from '../models/shift.model';
+
 /**
  * Single tested pure function for Shift Channel Balances, Reconciliation, and Variance Calculation.
  *
@@ -185,4 +187,33 @@ export function getSavedShiftFloats(shiftId?: string | null): ShiftFloatsRecord 
     console.warn('[ShiftBalanceUtil] Failed to load shift floats', err);
   }
   return null;
+}
+
+/**
+ * The drawer cash the screen can count by itself from a shift record: opening cash plus the cash part of
+ * the revenue, minus cash expenses. It does not know cash wallet top-ups or wallet-paid revenue, so the
+ * server's expectedCash is preferred when it is loaded (ShiftService.expectedCash, finding SHF-01).
+ */
+export function localDrawerCash(shift: ShiftRecord): number {
+  const receipts = (shift.workspaceRevenue || 0) + (shift.classroomRevenue || 0) + (shift.packageRevenue || 0)
+    + (shift.canteenRevenue || 0) + (shift.otherIncome || 0);
+  const digitalIn = (shift.vodafoneCashInside || 0) + (shift.instapayCashInside || 0) + (shift.fawryCashInside || 0);
+  const txs = shift.transactions || [];
+  const cashOut = txs.length > 0
+    ? txs
+      .filter(t => (t.paymentMethod === 'cash' || t.paymentMethod === 'petty_cash' || !t.paymentMethod || t.paymentMethod === '-') && (t.type === 'expense' || t.amount < 0))
+      .reduce((sum, t) => sum + Math.abs(t.amount), 0)
+    : (shift.adminExpenses || 0);
+  const netCashIn = Math.max(0, +(receipts - digitalIn).toFixed(2));
+  return +((shift.initialCashDrawer || 0) + netCashIn - cashOut).toFixed(2);
+}
+
+/**
+ * Drawer cash shown on the open shift: the server's expectedCash when it is loaded, plus whatever this
+ * screen changed locally since then; the local sum alone when the server's number is missing.
+ */
+export function drawerCash(shift: ShiftRecord): number {
+  const local = localDrawerCash(shift);
+  if (shift.serverExpectedCash === undefined) return local;
+  return +(shift.serverExpectedCash + (local - (shift.serverCashBase ?? local))).toFixed(2);
 }

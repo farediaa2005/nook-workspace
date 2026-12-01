@@ -20,7 +20,9 @@ import {
   getSavedShiftFloats,
   calculateShiftBalances,
   sanitizeMoney,
-  ChannelBalanceReport
+  ChannelBalanceReport,
+  localDrawerCash,
+  drawerCash
 } from '../utils/shift-balance.util';
 
 @Injectable({
@@ -272,24 +274,10 @@ export class ShiftService implements OnDestroy {
   // Physical Expected Drawer Cash (الخزينة النقدية الفعلية - يستبعد المحافظ الرقمية وإيرادات الباقات)
   readonly expectedCash = computed(() => {
     const shift = this.currentShift();
-    if (!shift) return 0;
-
-    const opening = this.openingCash();
-    const receipts = this.posReceipts();
-    const digitalIn = this.digitalReceipts();
-
-    const txs = shift.transactions || [];
-    let cashOut: number;
-    if (txs.length > 0) {
-      cashOut = txs
-        .filter(t => (t.paymentMethod === 'cash' || t.paymentMethod === 'petty_cash' || !t.paymentMethod || t.paymentMethod === '-') && (t.type === 'expense' || t.amount < 0))
-        .reduce((sum, t) => sum + Math.abs(t.amount), 0);
-    } else {
-      cashOut = this.adminExpenses();
-    }
-
-    const netCashIn = Math.max(0, +(receipts - digitalIn).toFixed(2));
-    return +(opening + netCashIn - cashOut).toFixed(2);
+    // The server's number is the one the shift closes with: it also counts cash wallet top-ups and
+    // leaves out revenue paid from wallets, which the local sum does not know about. Changes made on
+    // this screen since the server's number was loaded are added on top until the next reload.
+    return shift ? drawerCash(shift) : 0;
   });
 
   // Total Combined Business Balance across all 4 channels
@@ -738,6 +726,7 @@ export class ShiftService implements OnDestroy {
           transactions: combinedLedger
         };
 
+        updatedRecord.serverCashBase = localDrawerCash(updatedRecord);
         this.currentShift.set(updatedRecord);
         return updatedRecord;
       })
@@ -1956,7 +1945,7 @@ export class ShiftService implements OnDestroy {
       else if (rawTime.includes('-')) rawDate = rawTime.split(' ')[0];
     }
 
-    return {
+    const record: ShiftRecord = {
       id: dto.id,
       staffName: dto.userName || 'موظف الاستقبال',
       staffEmail: '',
@@ -1984,10 +1973,14 @@ export class ShiftService implements OnDestroy {
       fawryCashOutside: fwOut,
       walletTopUps: Number(dto.walletTopUps ?? 0),
       walletPaidRevenue: Number(dto.walletPaidRevenue ?? 0),
+      serverExpectedCash: dto.expectedCash != null && Number.isFinite(Number(dto.expectedCash)) ? Number(dto.expectedCash) : undefined,
       totalRevenue: totalRev || (dto.totalCost ?? dto.systemCash ?? 0),
       transactionsCount: dto.transactionsCount ?? mappedTransactions.length,
       transactions: mappedTransactions
     };
+    // the local sum at load time, so later changes on this screen can be added to the server's drawer number
+    record.serverCashBase = localDrawerCash(record);
+    return record;
   }
 
   /**
