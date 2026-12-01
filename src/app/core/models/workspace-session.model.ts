@@ -3,23 +3,16 @@
  * Endpoints: GET/POST /api/Workspaces, GET/PUT/DELETE /api/Workspaces/{id},
  *            PUT /api/Workspaces/{id}/checkout, POST/DELETE /api/workspaces/{workspaceId}/catering
  *
- * ZoneType enum: 0=Shared, 1=Quiet
- * WorkspaceType enum: 1=PerHour, 2=Package, 3=Coupon
- * SessionStatus enum: 1=Existing (active), 2=Left (checked-out)
- * PayWay enum: 1=Cash, 2=Vodafone, 3=Fawry, 4=Instapay
- * DiscountType enum: 1=Percentage, 2=FixedAmount
+ * The numeric values the server uses (checked on real records) live in core/constants/backend-enums.ts:
+ * zone 1 = Shared, 2 = Silent · type 1 = New, 2 = Coupon, 3 = Package · payWay 1 Cash, 2 Vodafone, 3 InstaPay, 4 Fawry.
+ * SessionStatus: 1 = Existing (active), 2 = Left (checked-out) · DiscountType: 1 = Percentage, 2 = FixedAmount
  */
 
-enum ZoneType {
-  Shared = 0,
-  Quiet = 1
-}
+/** Seating zone number (see ZoneType in backend-enums.ts). */
+type ZoneType = number;
 
-enum WorkspaceType {
-  PerHour = 1,
-  Package = 2,
-  Coupon = 3
-}
+/** Billing type number (see WorkspaceType in backend-enums.ts). */
+type WorkspaceType = number;
 
 export enum SessionStatus {
   Existing = 1,

@@ -287,7 +287,7 @@
   <!-- Stock adjustment: restock / count / damaged / correction (POST /api/Products/{id}/adjust-stock) -->
   @if (stockTarget(); as sp) {
     <div class="modal-backdrop" (click)="stockTarget.set(null)" [class.modal-backdrop--rtl]="isArabic()" role="presentation">
-      <div class="modal-card stock-dialog" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" [attr.aria-label]="t().stockAdjustTitle">
+      <div class="modal-card stock-dialog" (click)="$event.stopPropagation()" (keydown.escape)="stockTarget.set(null)" role="dialog" aria-modal="true" [attr.aria-label]="t().stockAdjustTitle">
         <div class="modal-header">
           <div class="header-titles-box">
             <span class="header-category-tag">{{ sp.name }}</span>
