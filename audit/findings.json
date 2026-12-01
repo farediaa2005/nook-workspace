@@ -113,10 +113,10 @@
       "owner": "this project (decision: when)",
       "size": "L",
       "tier": "T2",
-      "status": "open",
+      "status": "fixed",
       "source": "audit",
-      "commit": null,
-      "retest": "Stays in the report (not in this round)."
+      "commit": "4c0e43f",
+      "retest": "44 popups + app-modal + confirm dialog measured in the browser: all now the same backdrop, panel, radius 20, title 17.6/800, buttons 44px/10/700, round 36px close; card corners 14 (number cards) / 20 (tables, charts); search box shared on every list; no sideways scroll at 390. The 531 inline styles inside pages are not all removed — only the popup look is unified."
     },
     {
       "id": "FEAT-01",
