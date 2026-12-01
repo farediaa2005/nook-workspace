@@ -429,19 +429,11 @@
           <span class="tx-count-pill">{{ filteredTransactions().length }} {{ t().recordedTransactionsCount }}</span>
         </div>
         <div class="ledger-filter-wrap" style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-          <div class="ledger-search-box" style="display: flex; align-items: center; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-xs); padding: 0 10px; gap: 6px; min-width: 200px;">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 15px; height: 15px; color: var(--text-dim);">
-              <circle cx="11" cy="11" r="8"></circle>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            </svg>
-            <input
-              type="text"
-              [placeholder]="t().searchTransactionsPlaceholder"
-              [ngModel]="searchQuery()"
-              (ngModelChange)="searchQuery.set($event)"
-              style="background: transparent; border: none; outline: none; color: var(--text); padding: 7px 0; font-size: var(--fs-ui); width: 100%;"
-            />
-          </div>
+          <app-search-box class="ledger-search"
+            [placeholder]="t().searchTransactionsPlaceholder"
+            [value]="searchQuery()"
+            (valueChange)="searchQuery.set($event)"
+          ></app-search-box>
           <div style="min-width: 170px;">
             <app-custom-select
               [options]="paymentFilterOptions()"
@@ -716,7 +708,7 @@
             </div>
           </div>
 
-          <button type="button" class="btn-dialog-close" (click)="closeAddItemModal()" [title]="t().closeBtn" [disabled]="isSubmittingItem()">
+          <button type="button" class="nk-modal-close btn-dialog-close" (click)="closeAddItemModal()" [title]="t().closeBtn" [disabled]="isSubmittingItem()">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <line x1="18" y1="6" x2="6" y2="18"></line>
               <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -929,8 +921,8 @@
 
   <!-- Admin-Only Edit Shift Time Modal (Item 7) -->
   @if (showEditShiftModal()) {
-    <div class="modal-backdrop" (click)="closeEditShiftModal()" style="position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 16px;" role="presentation">
-      <div class="modal-dialog" (click)="$event.stopPropagation()" style="background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); width: 100%; max-width: 440px; padding: 24px; box-shadow: 0 20px 50px rgba(0,0,0,0.5);" role="presentation">
+    <div class="nk-backdrop modal-backdrop" (click)="closeEditShiftModal()" style="position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 16px;" role="presentation">
+      <div class="nk-modal modal-dialog" (click)="$event.stopPropagation()" style="background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); width: 100%; max-width: 440px; padding: 24px; box-shadow: 0 20px 50px rgba(0,0,0,0.5);" role="presentation">
         <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--border);">
           <div style="display: flex; align-items: center; gap: 10px;">
             <div style="width: 36px; height: 36px; border-radius: var(--radius-xs); background: rgba(245, 185, 33, 0.15); display: flex; align-items: center; justify-content: center; color: var(--yellow);">
@@ -940,7 +932,7 @@
               </svg>
             </div>
             <div>
-              <h3 style="margin: 0; font-size: var(--fs-lg); font-weight: 800; color: var(--text);">{{ t().shiftEditShiftStartTime }}</h3>
+              <h3 class="nk-modal-title" style="margin: 0; font-size: var(--fs-lg); font-weight: 800; color: var(--text);">{{ t().shiftEditShiftStartTime }}</h3>
               <span style="font-size: var(--fs-sm); color: var(--yellow); font-weight: 600;">{{ t().shiftAdminAuthorizationRequired }}</span>
             </div>
           </div>
@@ -963,7 +955,7 @@
           </p>
         </div>
 
-        <div style="display: flex; justify-content: flex-end; gap: 10px;">
+        <div class="nk-modal-actions" style="display: flex; justify-content: flex-end; gap: 10px;">
           <button
             type="button"
             (click)="closeEditShiftModal()"

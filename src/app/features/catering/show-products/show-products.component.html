@@ -286,14 +286,14 @@
 
   <!-- Stock adjustment: restock / count / damaged / correction (POST /api/Products/{id}/adjust-stock) -->
   @if (stockTarget(); as sp) {
-    <div class="modal-backdrop" (click)="stockTarget.set(null)" [class.modal-backdrop--rtl]="isArabic()" role="presentation">
-      <div class="modal-card stock-dialog" (click)="$event.stopPropagation()" (keydown.escape)="stockTarget.set(null)" role="dialog" aria-modal="true" [attr.aria-label]="t().stockAdjustTitle">
+    <div class="nk-backdrop modal-backdrop" (click)="stockTarget.set(null)" [class.modal-backdrop--rtl]="isArabic()" role="presentation">
+      <div class="nk-modal modal-card stock-dialog" (click)="$event.stopPropagation()" (keydown.escape)="stockTarget.set(null)" role="dialog" aria-modal="true" [attr.aria-label]="t().stockAdjustTitle">
         <div class="modal-header">
           <div class="header-titles-box">
             <span class="header-category-tag">{{ sp.name }}</span>
-            <h2 class="modal-title">{{ t().stockAdjustTitle }}</h2>
+            <h2 class="nk-modal-title modal-title">{{ t().stockAdjustTitle }}</h2>
           </div>
-          <button type="button" class="btn-close-circle" (click)="stockTarget.set(null)" [attr.aria-label]="t().cancel" [title]="t().cancel">
+          <button type="button" class="nk-modal-close btn-close-circle" (click)="stockTarget.set(null)" [attr.aria-label]="t().cancel" [title]="t().cancel">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
           </button>
         </div>
@@ -318,7 +318,7 @@
           </div>
           <p class="stock-preview">{{ langService.tf('stockPreview', { now: sp.stock, after: stockAfter() }) }}</p>
           @if (stockError()) { <p class="stock-error" role="alert">{{ stockError() }}</p> }
-          <div class="modal-footer">
+          <div class="nk-modal-actions modal-footer">
             <app-primary-button variant="secondary" [text]="t().cancel" (clicked)="stockTarget.set(null)"></app-primary-button>
             <app-primary-button type="submit" [text]="t().save" [disabled]="!stockAmount() || stockSaving() || stockAfter() < 0"></app-primary-button>
           </div>

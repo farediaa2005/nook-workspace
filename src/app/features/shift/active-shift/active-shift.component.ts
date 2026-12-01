@@ -13,10 +13,11 @@ import { CustomSelectComponent, SelectOption } from '../../../shared/components/
 
 import { AuthService } from '../../../core/services/auth.service';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
+import { SearchBoxComponent } from '../../../shared/components/search-box/search-box.component';
 
 @Component({
   selector: 'app-active-shift',
-  imports: [PageHeaderComponent, CommonModule, FormsModule, RouterLink, EndOfShiftModalComponent, CustomSelectComponent],
+  imports: [PageHeaderComponent, CommonModule, FormsModule, RouterLink, EndOfShiftModalComponent, CustomSelectComponent, SearchBoxComponent],
   templateUrl: './active-shift.component.html',
   styleUrl: './active-shift.component.css'
 })

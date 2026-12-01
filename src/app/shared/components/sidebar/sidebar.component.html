@@ -253,8 +253,8 @@
 
 <!-- Logout Confirmation Modal -->
 @if (showLogoutConfirm()) {
-  <div class="logout-modal-overlay" (click)="dismissLogoutConfirm()" role="presentation">
-    <div class="logout-modal" (click)="$event.stopPropagation()" role="presentation">
+  <div class="nk-backdrop logout-modal-overlay" (click)="dismissLogoutConfirm()" role="presentation">
+    <div class="nk-modal logout-modal" (click)="$event.stopPropagation()" role="presentation">
       <!-- Warning Icon -->
       <div class="logout-modal__icon">
         <svg viewBox="0 0 24 24" fill="none">
@@ -263,10 +263,10 @@
         </svg>
       </div>
 
-      <h3 class="logout-modal__title">{{ t().logoutConfirmTitle }}</h3>
+      <h3 class="nk-modal-title logout-modal__title">{{ t().logoutConfirmTitle }}</h3>
       <p class="logout-modal__message">{{ t().logoutConfirmMessage }}</p>
 
-      <div class="logout-modal__actions">
+      <div class="nk-modal-actions logout-modal__actions">
         <button class="logout-modal__btn logout-modal__btn--primary" (click)="closeShiftAndLogout()">
           <svg viewBox="0 0 24 24" fill="none" width="18" height="18">
             <rect x="3" y="11" width="18" height="11" rx="2" stroke="currentColor" stroke-width="2"/>
@@ -285,7 +285,7 @@
       </div>
 
       <!-- Cancel / X button -->
-      <button class="logout-modal__close" (click)="dismissLogoutConfirm()">
+      <button class="nk-modal-close logout-modal__close" (click)="dismissLogoutConfirm()">
         <svg viewBox="0 0 24 24" fill="none" width="20" height="20">
           <line x1="18" y1="6" x2="6" y2="18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
           <line x1="6" y1="6" x2="18" y2="18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>

@@ -1,10 +1,10 @@
-<div class="modal-backdrop" (click)="closed.emit()" [class.modal-backdrop--rtl]="isArabic()" role="presentation">
-  <div class="pos-modal-card" (click)="$event.stopPropagation()" role="presentation">
+<div class="nk-backdrop modal-backdrop" (click)="closed.emit()" [class.modal-backdrop--rtl]="isArabic()" role="presentation">
+  <div class="nk-modal pos-modal-card" (click)="$event.stopPropagation()" role="presentation">
     <!-- Top Header -->
     <div class="pos-header">
       <div class="pos-header-title-box">
         <div class="pos-title-texts">
-          <h2 class="pos-title">{{ t().nookCanteen }}</h2>
+          <h2 class="nk-modal-title pos-title">{{ t().nookCanteen }}</h2>
           <span class="pos-shift-info">
             <span class="shift-live-dot"></span>
             {{ t().cashierLabel }}
@@ -14,7 +14,7 @@
         </div>
       </div>
 
-      <button type="button" class="btn-close-modal" (click)="closed.emit()" aria-label="Close" [title]="t().cancel">
+      <button type="button" class="nk-modal-close btn-close-modal" (click)="closed.emit()" aria-label="Close" [title]="t().cancel">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <line x1="18" y1="6" x2="6" y2="18"></line>
           <line x1="6" y1="6" x2="18" y2="18"></line>

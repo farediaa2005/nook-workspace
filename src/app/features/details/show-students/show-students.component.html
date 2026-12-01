@@ -292,14 +292,14 @@
 
   <!-- MODAL: Direct Register Student -->
   @if (isRegisterModalOpen()) {
-    <div class="modal-backdrop-custom" (click)="closeRegisterModal()" role="presentation">
-      <div class="modal-card-custom" (click)="$event.stopPropagation()" role="presentation">
+    <div class="nk-backdrop modal-backdrop-custom" (click)="closeRegisterModal()" role="presentation">
+      <div class="nk-modal modal-card-custom" (click)="$event.stopPropagation()" role="presentation">
         <div class="modal-header-custom">
           <div>
-            <h2 class="modal-title">{{ t().stuRegisterNewStudent2 }}</h2>
+            <h2 class="nk-modal-title modal-title">{{ t().stuRegisterNewStudent2 }}</h2>
             <p class="modal-subtitle">{{ t().stuAddStudentDetailsDirectlyTo }}</p>
           </div>
-          <button type="button" class="btn-close-circle" (click)="closeRegisterModal()">
+          <button type="button" class="nk-modal-close btn-close-circle" (click)="closeRegisterModal()">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <line x1="18" y1="6" x2="6" y2="18"/>
               <line x1="6" y1="6" x2="18" y2="18"/>
@@ -341,7 +341,7 @@
           </div>
         </div>
 
-        <div class="modal-footer-custom">
+        <div class="nk-modal-actions modal-footer-custom">
           <button type="button" class="btn btn-secondary" (click)="closeRegisterModal()">{{ t().resCancel2 }}</button>
           <button type="button" class="btn btn-primary" (click)="submitRegisterStudent()">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px;">
@@ -356,14 +356,14 @@
 
   <!-- MODAL: Edit Student -->
   @if (isEditModalOpen()) {
-    <div class="modal-backdrop-custom" (click)="closeEditModal()" role="presentation">
-      <div class="modal-card-custom" (click)="$event.stopPropagation()" role="presentation">
+    <div class="nk-backdrop modal-backdrop-custom" (click)="closeEditModal()" role="presentation">
+      <div class="nk-modal modal-card-custom" (click)="$event.stopPropagation()" role="presentation">
         <div class="modal-header-custom">
           <div>
-            <h2 class="modal-title">{{ t().stuEditStudentDetails }}</h2>
+            <h2 class="nk-modal-title modal-title">{{ t().stuEditStudentDetails }}</h2>
             <p class="modal-subtitle">{{ t().stuUpdateSavedDetailsInDirectory }}</p>
           </div>
-          <button type="button" class="btn-close-circle" (click)="closeEditModal()">
+          <button type="button" class="nk-modal-close btn-close-circle" (click)="closeEditModal()">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <line x1="18" y1="6" x2="6" y2="18"/>
               <line x1="6" y1="6" x2="18" y2="18"/>
@@ -405,7 +405,7 @@
           </div>
         </div>
 
-        <div class="modal-footer-custom">
+        <div class="nk-modal-actions modal-footer-custom">
           <button type="button" class="btn btn-secondary" (click)="closeEditModal()">{{ t().resCancel2 }}</button>
           <button type="button" class="btn btn-primary" (click)="submitEditStudent()">
             <span>{{ t().stuUpdateDetails }}</span>
@@ -417,11 +417,11 @@
 
   <!-- MODAL: Delete Confirmation -->
   @if (isDeleteModalOpen()) {
-    <div class="modal-backdrop-custom" (click)="closeDeleteModal()" role="presentation">
-      <div class="modal-card-custom modal-card-sm" (click)="$event.stopPropagation()" role="presentation">
+    <div class="nk-backdrop modal-backdrop-custom" (click)="closeDeleteModal()" role="presentation">
+      <div class="nk-modal modal-card-custom modal-card-sm" (click)="$event.stopPropagation()" role="presentation">
         <div class="modal-header-custom">
-          <h2 class="modal-title">{{ t().wsConfirmDelete }}</h2>
-          <button type="button" class="btn-close-circle" (click)="closeDeleteModal()">
+          <h2 class="nk-modal-title modal-title">{{ t().wsConfirmDelete }}</h2>
+          <button type="button" class="nk-modal-close btn-close-circle" (click)="closeDeleteModal()">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <line x1="18" y1="6" x2="6" y2="18"/>
               <line x1="6" y1="6" x2="18" y2="18"/>
@@ -435,7 +435,7 @@
             {{ t().stuFromDirectory }}
           </p>
         </div>
-        <div class="modal-footer-custom">
+        <div class="nk-modal-actions modal-footer-custom">
           <button type="button" class="btn btn-secondary" (click)="closeDeleteModal()">{{ t().resCancel2 }}</button>
           <button type="button" class="btn btn-danger" (click)="executeDeleteStudent()">
             <span>{{ t().stuDelete }}</span>

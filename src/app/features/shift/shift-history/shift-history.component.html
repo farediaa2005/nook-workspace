@@ -225,14 +225,14 @@
 
   <!-- Shift Details Modal (Item 36) -->
   @if (selectedShiftForDetails(); as shift) {
-    <div class="modal-overlay" style="position: fixed; inset: 0; background: rgba(0,0,0,0.65); backdrop-filter: blur(4px); display: flex; align-items: flex-start; justify-content: center; overflow-y: auto; z-index: 9999; padding: 16px;" (click)="closeShiftDetails()" role="presentation">
-      <div class="modal-dialog-box" style="margin: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); width: 100%; max-width: 560px; padding: 28px; box-shadow: 0 20px 50px rgba(0,0,0,0.4);" (click)="$event.stopPropagation()" role="presentation">
+    <div class="nk-backdrop modal-overlay" style="position: fixed; inset: 0; background: rgba(0,0,0,0.65); backdrop-filter: blur(4px); display: flex; align-items: flex-start; justify-content: center; overflow-y: auto; z-index: 9999; padding: 16px;" (click)="closeShiftDetails()" role="presentation">
+      <div class="nk-modal modal-dialog-box" style="margin: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); width: 100%; max-width: 560px; padding: 28px; box-shadow: 0 20px 50px rgba(0,0,0,0.4);" (click)="$event.stopPropagation()" role="presentation">
         <!-- Header -->
         <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid var(--border);">
           <div style="display: flex; align-items: center; gap: 12px;">
             <img [src]="getStaffAvatar(shift)" alt="Avatar" style="width: 44px; height: 44px; border-radius: 50%; object-fit: cover;" />
             <div>
-              <h3 style="margin: 0; font-size: var(--fs-lg); font-weight: 800; color: var(--text);">{{ shift.staffName }}</h3>
+              <h3 class="nk-modal-title" style="margin: 0; font-size: var(--fs-lg); font-weight: 800; color: var(--text);">{{ shift.staffName }}</h3>
               <span style="font-size: var(--fs-sm); color: var(--text-dim);">{{ shift.id }} &bull; {{ shift.date }}</span>
             </div>
           </div>

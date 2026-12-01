@@ -1,5 +1,5 @@
 @if (isOpen()) {
-  <div class="panel-backdrop" (click)="$event.target === $event.currentTarget && onClose()" role="presentation">
+  <div class="nk-backdrop panel-backdrop" (click)="$event.target === $event.currentTarget && onClose()" role="presentation">
     <aside class="side-panel" role="dialog" aria-modal="true">
       <!-- Panel Header -->
       <header class="panel-header">
@@ -9,7 +9,7 @@
             {{ isArabic() ? statusInfo.labelAr : statusInfo.labelEn }}
           </span>
         </div>
-        <button type="button" class="close-btn" (click)="onClose()" aria-label="Close panel">
+        <button type="button" class="nk-modal-close close-btn" (click)="onClose()" aria-label="Close panel">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>

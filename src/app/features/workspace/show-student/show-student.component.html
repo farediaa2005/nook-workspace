@@ -795,11 +795,11 @@
 
   <!-- SUBMODAL: Edit Printing Pages inside Checkout -->
   @if (isEditPrintingOpen()) {
-  <div class="modal-overlay modal-overlay--nested" (click)="closeEditPrintingModal()" role="presentation">
-    <div class="modal-card modal-card--sm" (click)="$event.stopPropagation()" role="presentation">
+  <div class="nk-backdrop modal-overlay modal-overlay--nested" (click)="closeEditPrintingModal()" role="presentation">
+    <div class="nk-modal modal-card modal-card--sm" (click)="$event.stopPropagation()" role="presentation">
       <div class="modal-head">
-        <h3 class="modal-title">{{ t().wsEditPrintingPages }}</h3>
-        <button type="button" class="modal-close-btn" (click)="closeEditPrintingModal()">×</button>
+        <h3 class="nk-modal-title modal-title">{{ t().wsEditPrintingPages }}</h3>
+        <button type="button" class="nk-modal-close modal-close-btn" (click)="closeEditPrintingModal()">×</button>
       </div>
       <div class="modal-form-body">
         <div class="modal-field-group">
@@ -810,7 +810,7 @@
             {{ t().wsRatePerPage150 }}
           </span>
         </div>
-        <div class="modal-actions-footer">
+        <div class="nk-modal-actions modal-actions-footer">
           <button type="button" class="modal-btn-cancel" (click)="closeEditPrintingModal()">{{ t().cancel }}</button>
           <button type="button" class="modal-btn-save" (click)="savePrintingPages()">{{ t().saveChanges }}</button>
         </div>
@@ -821,11 +821,11 @@
 
   <!-- SUBMODAL: Edit Base Cost inside Checkout -->
   @if (isEditBaseCostOpen()) {
-  <div class="modal-overlay modal-overlay--nested" (click)="closeEditBaseCostModal()" role="presentation">
-    <div class="modal-card modal-card--sm" (click)="$event.stopPropagation()" role="presentation">
+  <div class="nk-backdrop modal-overlay modal-overlay--nested" (click)="closeEditBaseCostModal()" role="presentation">
+    <div class="nk-modal modal-card modal-card--sm" (click)="$event.stopPropagation()" role="presentation">
       <div class="modal-head">
-        <h3 class="modal-title">{{ t().wsEditSessionCost }}</h3>
-        <button type="button" class="modal-close-btn" (click)="closeEditBaseCostModal()">×</button>
+        <h3 class="nk-modal-title modal-title">{{ t().wsEditSessionCost }}</h3>
+        <button type="button" class="nk-modal-close modal-close-btn" (click)="closeEditBaseCostModal()">×</button>
       </div>
       <div class="modal-form-body">
         <div class="modal-field-group">
@@ -834,7 +834,7 @@
           <input id="show-student-f34" type="number" min="0" step="5" class="modal-input" [value]="editBaseCostInput()"
             (input)="editBaseCostInput.set(+$any($event.target).value)" />
         </div>
-        <div class="modal-actions-footer">
+        <div class="nk-modal-actions modal-actions-footer">
           <button type="button" class="modal-btn-cancel" (click)="closeEditBaseCostModal()">{{ t().cancel }}</button>
           <button type="button" class="modal-btn-save" (click)="saveCustomBaseCost()">{{ t().saveChanges }}</button>
         </div>
@@ -845,11 +845,11 @@
 
   <!-- SUBMODAL: Add Catering Product inside Checkout -->
   @if (isAddCateringOpen()) {
-  <div class="modal-overlay modal-overlay--nested" (click)="closeAddCateringModal()" role="presentation">
-    <div class="modal-card modal-card--sm" (click)="$event.stopPropagation()" role="presentation">
+  <div class="nk-backdrop modal-overlay modal-overlay--nested" (click)="closeAddCateringModal()" role="presentation">
+    <div class="nk-modal modal-card modal-card--sm" (click)="$event.stopPropagation()" role="presentation">
       <div class="modal-head">
-        <h3 class="modal-title">{{ t().addItemBtn }}</h3>
-        <button type="button" class="modal-close-btn" (click)="closeAddCateringModal()">×</button>
+        <h3 class="nk-modal-title modal-title">{{ t().addItemBtn }}</h3>
+        <button type="button" class="nk-modal-close modal-close-btn" (click)="closeAddCateringModal()">×</button>
       </div>
       <div class="modal-form-body">
         <div class="modal-field-group">
@@ -862,7 +862,7 @@
           <input id="show-student-f32" type="number" min="1" class="modal-input" [value]="newCateringPrice()"
             (input)="newCateringPrice.set(+$any($event.target).value)" />
         </div>
-        <div class="modal-actions-footer">
+        <div class="nk-modal-actions modal-actions-footer">
           <button type="button" class="modal-btn-cancel" (click)="closeAddCateringModal()">{{ t().cancel }}</button>
           <button type="button" class="modal-btn-save" (click)="confirmAddCateringItem()">{{ t().saveChanges }}</button>
         </div>
@@ -875,19 +875,19 @@
   <!-- 2. POP-UP CHECK-IN (ADD STUDENT) MODAL                                    -->
   <!-- ========================================================================= -->
   @if (isCheckInModalOpen()) {
-  <div class="modal-overlay">
-    <div class="modal-card modal-card--checkin" (click)="$event.stopPropagation()" role="presentation">
+  <div class="nk-backdrop modal-overlay">
+    <div class="nk-modal modal-card modal-card--checkin" (click)="$event.stopPropagation()" role="presentation">
       <!-- Modal Head -->
       <div class="modal-head">
         <div class="modal-head-info">
-          <h3 class="modal-title">
+          <h3 class="nk-modal-title modal-title">
             {{ ciIsEditMode() ? t().editStudentTitle : t().checkInStudent }}
           </h3>
           <p class="modal-subtitle">
             {{ ciIsEditMode() ? t().editStudentSubtitle : t().checkInStudentDesc }}
           </p>
         </div>
-        <button type="button" class="modal-close-btn" (click)="closeCheckInModal()" title="Close">×</button>
+        <button type="button" class="nk-modal-close modal-close-btn" (click)="closeCheckInModal()" title="Close">×</button>
       </div>
 
       <!-- Form Body -->
@@ -1378,7 +1378,7 @@
         </div>
 
         <!-- Modal Actions Footer (Fixed at Bottom) -->
-        <div class="modal-actions-footer modal-checkin-fixed-footer">
+        <div class="nk-modal-actions modal-actions-footer modal-checkin-fixed-footer">
           @if (ciMissing().length > 0) {
             <span class="form-missing-hint" role="status">{{ (t().wsMissing) + ciMissing().join(t().listSeparator) }}</span>
           }
@@ -1403,14 +1403,14 @@
   <!-- 3. BLOCK / BLACKLIST CONFIRMATION MODAL                                   -->
   <!-- ========================================================================= -->
   @if (studentToBlock(); as blockTarget) {
-  <div class="modal-backdrop" (click)="closeBlockModal()" role="presentation">
-    <div class="modal-dialog modal-dialog--sm modal-dialog--block" (click)="$event.stopPropagation()" role="presentation">
+  <div class="nk-backdrop modal-backdrop" (click)="closeBlockModal()" role="presentation">
+    <div class="nk-modal modal-dialog modal-dialog--sm modal-dialog--block" (click)="$event.stopPropagation()" role="presentation">
       <div class="modal-header">
         <div class="modal-header-info">
-          <h2 class="modal-title" style="color: var(--yellow);">{{ t().blockConfirmTitle }}</h2>
+          <h2 class="nk-modal-title modal-title" style="color: var(--yellow);">{{ t().blockConfirmTitle }}</h2>
           <p class="modal-subtitle">{{ blockTarget.name }} ({{ blockTarget.phone }})</p>
         </div>
-        <button type="button" class="btn-close-circle" (click)="closeBlockModal()" title="Close">
+        <button type="button" class="nk-modal-close btn-close-circle" (click)="closeBlockModal()" title="Close">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -1426,7 +1426,7 @@
         </div>
       </div>
 
-      <div class="modal-footer">
+      <div class="nk-modal-actions modal-footer">
         <button type="button" class="btn btn-secondary" (click)="closeBlockModal()">
           {{ t().cancel }}
         </button>
@@ -1443,16 +1443,16 @@
   <!-- 5. EDIT STUDENT MODAL                                                     -->
   <!-- ========================================================================= -->
   @if (studentToEdit(); as editTarget) {
-  <div class="modal-backdrop" (click)="closeEditModal()" role="presentation">
-    <div class="modal-dialog modal-dialog--wide" (click)="$event.stopPropagation()" role="presentation">
+  <div class="nk-backdrop modal-backdrop" (click)="closeEditModal()" role="presentation">
+    <div class="nk-modal modal-dialog modal-dialog--wide" (click)="$event.stopPropagation()" role="presentation">
       <!-- Modal Head -->
       <div class="modal-header">
         <div class="modal-header-info">
-          <h2 class="modal-title">{{ t().editStudent }}</h2>
+          <h2 class="nk-modal-title modal-title">{{ t().editStudent }}</h2>
           <p class="modal-subtitle">{{ editTarget.name }} • {{ t().wsAddedBy }}{{
             editTarget.addedBy || t().fbStaff }}</p>
         </div>
-        <button type="button" class="btn-close-circle" (click)="closeEditModal()" title="Close">
+        <button type="button" class="nk-modal-close btn-close-circle" (click)="closeEditModal()" title="Close">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -1600,7 +1600,7 @@
         </div>
 
         <!-- Modal Footer Actions -->
-        <div class="modal-footer">
+        <div class="nk-modal-actions modal-footer">
           <button type="button" class="btn btn-secondary" (click)="closeEditModal()">
             {{ t().cancel }}
           </button>
@@ -1615,14 +1615,14 @@
 
   <!-- DIRECT NEW STUDENT REGISTRATION MODAL -->
   @if (isRegisterModalOpen()) {
-  <div class="modal-backdrop" (click)="closeRegisterModal()" role="presentation">
-    <div class="modal-dialog modal-dialog--sm" (click)="$event.stopPropagation()" role="presentation">
+  <div class="nk-backdrop modal-backdrop" (click)="closeRegisterModal()" role="presentation">
+    <div class="nk-modal modal-dialog modal-dialog--sm" (click)="$event.stopPropagation()" role="presentation">
       <div class="modal-header">
         <div class="modal-header__text">
-          <h2 class="modal-title">{{ t().registerStudentTitle }}</h2>
+          <h2 class="nk-modal-title modal-title">{{ t().registerStudentTitle }}</h2>
           <p class="modal-subtitle">{{ t().registerStudentSubtitle }}</p>
         </div>
-        <button type="button" class="btn-close-circle" (click)="closeRegisterModal()">
+        <button type="button" class="nk-modal-close btn-close-circle" (click)="closeRegisterModal()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -1676,7 +1676,7 @@
         </div>
       </div>
 
-      <div class="modal-footer">
+      <div class="nk-modal-actions modal-footer">
         <button type="button" class="btn btn-secondary" (click)="closeRegisterModal()">{{ t().cancel }}</button>
         <button type="button" class="btn btn-primary" (click)="submitRegisterStudent()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -1700,11 +1700,11 @@
 
   <!-- EDIT SESSION TIME MODAL FOR SHARE / SILENT (Item 12 Upgrade) -->
   @if (isEditSessionTimeModalOpen()) {
-  <div class="modal-backdrop" (click)="closeEditSessionTimeModal()" role="presentation">
-    <div class="modal-dialog modal-dialog--sm edit-time-dialog" (click)="$event.stopPropagation()" role="presentation">
+  <div class="nk-backdrop modal-backdrop" (click)="closeEditSessionTimeModal()" role="presentation">
+    <div class="nk-modal modal-dialog modal-dialog--sm edit-time-dialog" (click)="$event.stopPropagation()" role="presentation">
       <div class="modal-header">
         <div class="modal-header__text">
-          <h2 class="modal-title">{{ t().wsEditSessionTimeLivePrice }}</h2>
+          <h2 class="nk-modal-title modal-title">{{ t().wsEditSessionTimeLivePrice }}</h2>
           <div class="edit-session-student-chip">
             <span class="chip-name">{{ sessionTimeToEdit()?.name }}</span>
             <span class="chip-zone" [class.chip-zone--silent]="sessionTimeToEdit()?.roomName?.toLowerCase()?.includes('silent')">
@@ -1712,7 +1712,7 @@
             </span>
           </div>
         </div>
-        <button type="button" class="btn-close-circle" (click)="closeEditSessionTimeModal()">
+        <button type="button" class="nk-modal-close btn-close-circle" (click)="closeEditSessionTimeModal()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -1798,7 +1798,7 @@
         </div>
       </div>
 
-      <div class="modal-footer">
+      <div class="nk-modal-actions modal-footer">
         <button type="button" class="btn-modal-cancel" (click)="closeEditSessionTimeModal()">
           {{ t().cancel }}
         </button>
@@ -1817,14 +1817,14 @@
 
   <!-- CONFIRM DELETE MODAL (Item 15: Without Password requirement) -->
   @if (studentToDelete()) {
-  <div class="modal-backdrop" (click)="closeDeleteModal()" role="presentation">
-    <div class="modal-dialog modal-dialog--sm" (click)="$event.stopPropagation()" role="presentation">
+  <div class="nk-backdrop modal-backdrop" (click)="closeDeleteModal()" role="presentation">
+    <div class="nk-modal modal-dialog modal-dialog--sm" (click)="$event.stopPropagation()" role="presentation">
       <div class="modal-header">
         <div class="modal-header__text">
-          <h2 class="modal-title">{{ t().wsConfirmDeleteSession }}</h2>
+          <h2 class="nk-modal-title modal-title">{{ t().wsConfirmDeleteSession }}</h2>
           <p class="modal-subtitle">{{ t().wsDirectDeletionWithoutPassword }}</p>
         </div>
-        <button type="button" class="btn-close-circle" (click)="closeDeleteModal()">
+        <button type="button" class="nk-modal-close btn-close-circle" (click)="closeDeleteModal()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -1840,7 +1840,7 @@
           <p class="paid-delete-warning" role="alert">{{ t().paidDeleteKeepsShiftMoney }}</p>
         }
       </div>
-      <div class="modal-footer">
+      <div class="nk-modal-actions modal-footer">
         <button type="button" class="btn btn-secondary" (click)="closeDeleteModal()">{{ t().cancel }}</button>
         <button type="button" class="btn btn-danger" (click)="confirmDelete()" style="background: var(--danger-strong); color: var(--on-color);">
           <span>{{ t().wsConfirmDelete }}</span>
@@ -1852,14 +1852,14 @@
 
   <!-- CONFIRM DELETE DIRECTORY STUDENT MODAL (NOOK-SEC-01 & O-10) -->
   @if (isDeleteDirectoryStudentModalOpen() && directoryStudentToDelete(); as dirTarget) {
-  <div class="modal-backdrop" (click)="closeDeleteDirectoryStudentModal()" role="presentation">
-    <div class="modal-dialog modal-dialog--sm" (click)="$event.stopPropagation()" role="presentation">
+  <div class="nk-backdrop modal-backdrop" (click)="closeDeleteDirectoryStudentModal()" role="presentation">
+    <div class="nk-modal modal-dialog modal-dialog--sm" (click)="$event.stopPropagation()" role="presentation">
       <div class="modal-header">
         <div class="modal-header__text">
-          <h2 class="modal-title">{{ t().wsConfirmDeleteStudentProfile }}</h2>
+          <h2 class="nk-modal-title modal-title">{{ t().wsConfirmDeleteStudentProfile }}</h2>
           <p class="modal-subtitle">{{ t().wsDirectDeletionWithoutPassword }}</p>
         </div>
-        <button type="button" class="btn-close-circle" (click)="closeDeleteDirectoryStudentModal()">
+        <button type="button" class="nk-modal-close btn-close-circle" (click)="closeDeleteDirectoryStudentModal()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -1873,7 +1873,7 @@
           {{ t().wsFromDirectoryRecords }}
         </p>
       </div>
-      <div class="modal-footer">
+      <div class="nk-modal-actions modal-footer">
         <button type="button" class="btn btn-secondary" (click)="closeDeleteDirectoryStudentModal()">{{ t().cancel }}</button>
         <button type="button" class="btn btn-danger" (click)="confirmDeleteDirectoryStudent()" style="background: var(--danger-strong); color: var(--on-color);">
           <span>{{ t().wsConfirmDelete }}</span>

@@ -1,13 +1,13 @@
-<div class="modal-overlay" (click)="onCancel()" role="presentation">
-  <div class="modal-card" [class.rtl]="isArabic()" (click)="$event.stopPropagation()" role="presentation">
+<div class="nk-backdrop modal-overlay" (click)="onCancel()" role="presentation">
+  <div class="nk-modal modal-card" [class.rtl]="isArabic()" (click)="$event.stopPropagation()" role="presentation">
     
     <!-- Modal Header -->
     <div class="modal-header">
       <div>
-        <h2 class="modal-title">{{ t().reconciliationTitle }}</h2>
+        <h2 class="nk-modal-title modal-title">{{ t().reconciliationTitle }}</h2>
         <p class="modal-subtitle">{{ t().reconciliationSubtitle }}</p>
       </div>
-      <button class="btn-close" (click)="onCancel()" title="Close">
+      <button class="nk-modal-close btn-close" (click)="onCancel()" title="Close">
         <svg viewBox="0 0 24 24" fill="none" width="20" height="20">
           <line x1="18" y1="6" x2="6" y2="18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
           <line x1="6" y1="6" x2="18" y2="18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
@@ -260,7 +260,7 @@
         </div>
 
         <!-- Action Buttons -->
-        <div class="modal-actions">
+        <div class="nk-modal-actions modal-actions">
           <app-primary-button variant="secondary" [text]="t().cancelBtn" (clicked)="onCancel()"></app-primary-button>
           <app-primary-button [text]="t().confirmCloseShiftBtn" [loading]="isSubmitting()" [disabled]="actualCash() === null || (actualCash() || 0) < 0 || isSubmitting()" (clicked)="onConfirm()"><svg icon viewBox="0 0 24 24" fill="none" width="16" height="16">
               <path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>

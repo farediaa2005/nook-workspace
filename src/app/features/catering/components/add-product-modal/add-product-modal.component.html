@@ -1,12 +1,12 @@
-<div class="modal-backdrop" (click)="closed.emit()" [class.modal-backdrop--rtl]="isArabic()" role="presentation">
-  <div class="modal-card" (click)="$event.stopPropagation()" role="presentation">
+<div class="nk-backdrop modal-backdrop" (click)="closed.emit()" [class.modal-backdrop--rtl]="isArabic()" role="presentation">
+  <div class="nk-modal modal-card" (click)="$event.stopPropagation()" role="presentation">
     <!-- Header -->
     <div class="modal-header">
       <div class="header-titles-box">
         <span class="header-category-tag">{{ t().nookCanteen }}</span>
-        <h2 class="modal-title">{{ isEdit() ? t().editProductTitle : t().addNewProduct }}</h2>
+        <h2 class="nk-modal-title modal-title">{{ isEdit() ? t().editProductTitle : t().addNewProduct }}</h2>
       </div>
-      <button type="button" class="btn-close-circle" (click)="closed.emit()" aria-label="Close" [title]="t().cancel">
+      <button type="button" class="nk-modal-close btn-close-circle" (click)="closed.emit()" aria-label="Close" [title]="t().cancel">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <line x1="18" y1="6" x2="6" y2="18"></line>
           <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -377,7 +377,7 @@
       </div>
 
       <!-- Footer Actions -->
-      <div class="modal-footer">
+      <div class="nk-modal-actions modal-footer">
         <button type="button" class="btn btn--secondary" (click)="closed.emit()">
           {{ t().cancel }}
         </button>

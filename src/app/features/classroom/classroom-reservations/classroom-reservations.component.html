@@ -425,18 +425,18 @@
 
   <!-- 4. ADD / EDIT / DUPLICATE RESERVATION MODAL (CLEAN NOOK UI/UX) -->
   @if (isReservationModalOpen()) {
-  <div class="modal-backdrop" (click)="closeReservationModal()" role="presentation">
-    <div class="modal-dialog modal-dialog--booking-clean" (click)="$event.stopPropagation()" role="presentation">
+  <div class="nk-backdrop modal-backdrop" (click)="closeReservationModal()" role="presentation">
+    <div class="nk-modal modal-dialog modal-dialog--booking-clean" (click)="$event.stopPropagation()" role="presentation">
       <!-- Modal Header -->
       <div class="modal-header">
         <div class="modal-header__text">
-          <h2 class="modal-title">
+          <h2 class="nk-modal-title modal-title">
             {{ modalMode() === 'new' ? t().newReservationTitle : (modalMode() === 'duplicate' ?
             t().duplicateReservationTitle : t().editReservationTitle) }}
           </h2>
           <p class="modal-subtitle">{{ t().configureBookingDetails }}</p>
         </div>
-        <button type="button" class="btn-close-circle" (click)="closeReservationModal()" [attr.aria-label]="t().closeBtn">
+        <button type="button" class="nk-modal-close btn-close-circle" (click)="closeReservationModal()" [attr.aria-label]="t().closeBtn">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -921,7 +921,7 @@
       </div>
 
       <!-- Modal Footer -->
-      <div class="modal-footer" style="display: flex; flex-direction: column; gap: 8px; align-items: stretch;">
+      <div class="nk-modal-actions modal-footer" style="display: flex; flex-direction: column; gap: 8px; align-items: stretch;">
         @if (!isReservationFormValid() && !isSaving() && formValidationReason()) {
           <div style="color: var(--danger-strong); font-size: var(--fs-sm); font-weight: 600; display: flex; align-items: center; gap: 6px; justify-content: flex-end;">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 14px; height: 14px; flex-shrink: 0;">
@@ -953,14 +953,14 @@
 
   <!-- 5. SPLIT / CUT RESERVATION MODAL (ITEM 25) -->
   @if (isSplitModalOpen() && splitTarget()) {
-  <div class="modal-backdrop" (click)="isSplitModalOpen.set(false)" role="presentation">
-    <div class="modal-dialog modal-dialog--split" (click)="$event.stopPropagation()" role="presentation">
+  <div class="nk-backdrop modal-backdrop" (click)="isSplitModalOpen.set(false)" role="presentation">
+    <div class="nk-modal modal-dialog modal-dialog--split" (click)="$event.stopPropagation()" role="presentation">
       <div class="modal-header">
         <div class="modal-header__text">
-          <h2 class="modal-title">{{ t().splitReservationTitle }}</h2>
+          <h2 class="nk-modal-title modal-title">{{ t().splitReservationTitle }}</h2>
           <p class="modal-subtitle">{{ t().splitIntervalDesc }}: <strong>{{ splitTarget()?.timeRange }}</strong></p>
         </div>
-        <button type="button" class="btn-close-circle" (click)="isSplitModalOpen.set(false)" aria-label="Close">
+        <button type="button" class="nk-modal-close btn-close-circle" (click)="isSplitModalOpen.set(false)" aria-label="Close">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -988,7 +988,7 @@
         </div>
       </div>
 
-      <div class="modal-footer">
+      <div class="nk-modal-actions modal-footer">
         <button type="button" class="btn-ghost-modal" (click)="isSplitModalOpen.set(false)">{{ t().cancel }}</button>
         <button type="button" class="btn-primary-modal" (click)="confirmSplit()">{{ t().confirmSplitBtn }}</button>
       </div>
@@ -1000,8 +1000,8 @@
        MODAL: CUSTOM RECURRENCE MODAL (Google Calendar Style)
        ============================================================ -->
   @if (isCustomRecurrenceModalOpen()) {
-  <div class="modal-backdrop custom-recurrence-backdrop" (click)="closeCustomRecurrenceModal()" role="presentation">
-    <div class="modal-dialog custom-recurrence-dialog" (click)="$event.stopPropagation()" role="presentation">
+  <div class="nk-backdrop modal-backdrop custom-recurrence-backdrop" (click)="closeCustomRecurrenceModal()" role="presentation">
+    <div class="nk-modal modal-dialog custom-recurrence-dialog" (click)="$event.stopPropagation()" role="presentation">
       <!-- Modal Header -->
       <div class="cr-dialog-header">
         <div class="cr-header-title-wrap">
@@ -1014,11 +1014,11 @@
             </svg>
           </div>
           <div class="cr-header-text">
-            <h3 class="cr-dialog-title">{{ t().resCustomRecurrenceSchedule }}</h3>
+            <h3 class="nk-modal-title cr-dialog-title">{{ t().resCustomRecurrenceSchedule }}</h3>
             <p class="cr-dialog-subtitle">{{ t().resRepeatRoomBookingForCourses }}</p>
           </div>
         </div>
-        <button type="button" class="btn-close-circle" (click)="closeCustomRecurrenceModal()" aria-label="Close">
+        <button type="button" class="nk-modal-close btn-close-circle" (click)="closeCustomRecurrenceModal()" aria-label="Close">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -1266,7 +1266,7 @@
       </div>
 
       <!-- Modal Footer -->
-      <div class="cr-dialog-footer">
+      <div class="nk-modal-actions cr-dialog-footer">
         <button type="button" class="btn-ghost-modal btn-cr-cancel" (click)="closeCustomRecurrenceModal()">
           {{ t().resCancel2 }}
         </button>
@@ -1297,18 +1297,18 @@
 
   <!-- 6. RECURRING EDIT SCOPE SELECTION MODAL -->
   @if (isRecurringEditScopeModalOpen()) {
-  <div class="modal-backdrop" (click)="closeRecurringEditScopeModal()" role="presentation">
-    <div class="modal-dialog modal-dialog--booking-clean" style="max-width: 500px;" (click)="$event.stopPropagation()" role="presentation">
+  <div class="nk-backdrop modal-backdrop" (click)="closeRecurringEditScopeModal()" role="presentation">
+    <div class="nk-modal modal-dialog modal-dialog--booking-clean" style="max-width: 500px;" (click)="$event.stopPropagation()" role="presentation">
       <div class="modal-header">
         <div class="modal-header__text">
-          <h2 class="modal-title" style="font-size: 1.25rem;">
+          <h2 class="nk-modal-title modal-title" style="font-size: 1.25rem;">
             {{ t().resEditRecurringReservation }}
           </h2>
           <p class="modal-subtitle">
             {{ selectedRecurringEditRes()?.activity }} — {{ selectedRecurringEditRes()?.classroom }}
           </p>
         </div>
-        <button type="button" class="btn-close-circle" (click)="closeRecurringEditScopeModal()" aria-label="Close">
+        <button type="button" class="nk-modal-close btn-close-circle" (click)="closeRecurringEditScopeModal()" aria-label="Close">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -1361,7 +1361,7 @@
         </div>
       </div>
 
-      <div class="modal-footer"
+      <div class="nk-modal-actions modal-footer"
         style="padding: 16px 24px; display: flex; justify-content: flex-end; gap: 10px; border-top: 1px solid var(--border, var(--slate-200));">
         <button type="button" class="btn-ghost-modal" (click)="closeRecurringEditScopeModal()">
           {{ t().resCancel2 }}
@@ -1376,18 +1376,18 @@
 
   <!-- 7. RECURRING CANCELLATION MODAL -->
   @if (isRecurringCancelModalOpen()) {
-  <div class="modal-backdrop" (click)="closeRecurringCancelModal()" role="presentation">
-    <div class="modal-dialog modal-dialog--booking-clean" style="max-width: 500px;" (click)="$event.stopPropagation()" role="presentation">
+  <div class="nk-backdrop modal-backdrop" (click)="closeRecurringCancelModal()" role="presentation">
+    <div class="nk-modal modal-dialog modal-dialog--booking-clean" style="max-width: 500px;" (click)="$event.stopPropagation()" role="presentation">
       <div class="modal-header">
         <div class="modal-header__text">
-          <h2 class="modal-title" style="font-size: 1.25rem; color: var(--danger-strong);">
+          <h2 class="nk-modal-title modal-title" style="font-size: 1.25rem; color: var(--danger-strong);">
             {{ t().resCancelRecurringReservation }}
           </h2>
           <p class="modal-subtitle">
             {{ selectedRecurringRes()?.activity }} — {{ selectedRecurringRes()?.classroom }}
           </p>
         </div>
-        <button type="button" class="btn-close-circle" (click)="closeRecurringCancelModal()" aria-label="Close">
+        <button type="button" class="nk-modal-close btn-close-circle" (click)="closeRecurringCancelModal()" aria-label="Close">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -1439,7 +1439,7 @@
         </div>
       </div>
 
-      <div class="modal-footer"
+      <div class="nk-modal-actions modal-footer"
         style="padding: 16px 24px; display: flex; justify-content: flex-end; gap: 10px; border-top: 1px solid var(--border-color, var(--slate-700));">
         <button type="button" class="btn-ghost-modal" (click)="closeRecurringCancelModal()"
           [disabled]="isCancellingRecurring()">
@@ -1499,8 +1499,8 @@
 
   <!-- 7. ADD NEW INSTRUCTOR INLINE MODAL (Req 7) -->
   @if (isAddInstructorModalOpen()) {
-  <div class="modal-backdrop modal-backdrop--nested" style="z-index: 1060;" (click)="closeAddInstructorModal()" role="presentation">
-    <div class="modal-dialog modal-dialog--instructor" (click)="$event.stopPropagation()" role="presentation">
+  <div class="nk-backdrop modal-backdrop modal-backdrop--nested" style="z-index: 1060;" (click)="closeAddInstructorModal()" role="presentation">
+    <div class="nk-modal modal-dialog modal-dialog--instructor" (click)="$event.stopPropagation()" role="presentation">
       <!-- Top Accent Line -->
       <div class="modal-accent-line"></div>
 
@@ -1516,11 +1516,11 @@
             </svg>
           </div>
           <div class="modal-header__text">
-            <h3 class="modal-title">{{ t().resAddNewInstructor2 }}</h3>
+            <h3 class="nk-modal-title modal-title">{{ t().resAddNewInstructor2 }}</h3>
             <p class="modal-subtitle">{{ t().resCreateANewInstructorAnd }}</p>
           </div>
         </div>
-        <button type="button" class="btn-close-circle" (click)="closeAddInstructorModal()" [title]="t().closeBtn">
+        <button type="button" class="nk-modal-close btn-close-circle" (click)="closeAddInstructorModal()" [title]="t().closeBtn">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px;">
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -1591,7 +1591,7 @@
       </div>
 
       <!-- Footer -->
-      <div class="modal-footer modal-footer--instructor">
+      <div class="nk-modal-actions modal-footer modal-footer--instructor">
         <button type="button" class="btn-instructor-cancel" (click)="closeAddInstructorModal()" [disabled]="isSavingNewInstructor()">
           {{ t().resCancel2 }}
         </button>

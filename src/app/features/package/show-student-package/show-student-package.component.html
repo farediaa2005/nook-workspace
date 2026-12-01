@@ -8,19 +8,11 @@
     <!-- Top Right Controls -->
     <div class="head-controls">
       <!-- Search Input (Centralized) -->
-      <div class="top-search-box">
-        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="11" cy="11" r="8"/>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-        </svg>
-        <input
-          type="text"
-          class="top-search-input"
-          [placeholder]="t().searchStudentPackagePlaceholder"
-          [value]="searchQuery()"
-          (input)="searchQuery.set($any($event.target).value); currentPage.set(1)"
-        />
-      </div>
+      <app-search-box
+        [placeholder]="t().searchStudentPackagePlaceholder"
+        [value]="searchQuery()"
+        (valueChange)="searchQuery.set($event); currentPage.set(1)"
+      ></app-search-box>
 
       <!-- Status Dropdown Filter -->
       <div class="date-filter-wrapper">
@@ -348,15 +340,15 @@
   <!-- 1. SELL STUDENT PACKAGE MODAL                                             -->
   <!-- ========================================================================= -->
   @if (isSellModalOpen()) {
-    <div class="modal-overlay nook-sell-modal-overlay" (click)="closeSellModal()" role="presentation">
-      <div class="modal-card modal-card--2col nook-2col-active" (click)="$event.stopPropagation()" role="presentation">
+    <div class="nk-backdrop modal-overlay nook-sell-modal-overlay" (click)="closeSellModal()" role="presentation">
+      <div class="nk-modal modal-card modal-card--2col nook-2col-active" (click)="$event.stopPropagation()" role="presentation">
         <!-- Modal Head -->
         <div class="modal-head">
           <div class="modal-head-info">
-            <h3 class="modal-title">{{ t().sellStudentPackageTitle }}</h3>
+            <h3 class="nk-modal-title modal-title">{{ t().sellStudentPackageTitle }}</h3>
             <p class="modal-subtitle">{{ t().sellStudentPackageSubtitle }}</p>
           </div>
-          <button type="button" class="modal-close-circle" (click)="closeSellModal()" title="Close">
+          <button type="button" class="nk-modal-close modal-close-circle" (click)="closeSellModal()" title="Close">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <line x1="18" y1="6" x2="6" y2="18"></line>
               <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -753,7 +745,7 @@
                 </div>
 
                 <!-- Action Buttons -->
-                <div class="modal-card-actions">
+                <div class="nk-modal-actions modal-card-actions">
                   @if (sellMissing().length > 0) {
                     <span class="form-missing-hint" role="status">{{ (t().wsMissing) + sellMissing().join(t().listSeparator) }}</span>
                   }
@@ -779,7 +771,7 @@
   <!-- 2. DETAILS & CONSUMPTION DRAWER                                           -->
   <!-- ========================================================================= -->
   @if (selectedPackageForDrawer(); as pkg) {
-    <div class="drawer-backdrop show" (click)="closeDrawer()" role="presentation"></div>
+    <div class="nk-backdrop drawer-backdrop show" (click)="closeDrawer()" role="presentation"></div>
     <aside class="consumption-drawer show" (click)="$event.stopPropagation()" role="presentation">
       <!-- Drawer Header -->
       <div class="drawer-head">
@@ -788,7 +780,7 @@
           <h2 class="drawer-title">{{ isArabic() ? pkg.packageNameAr : pkg.packageNameEn }}</h2>
           <span class="drawer-member-sub">{{ isArabic() ? pkg.memberNameAr : pkg.memberNameEn }} • {{ pkg.memberPhone }}</span>
         </div>
-        <button type="button" class="drawer-close-btn" (click)="closeDrawer()" title="Close">&times;</button>
+        <button type="button" class="nk-modal-close drawer-close-btn" (click)="closeDrawer()" title="Close">&times;</button>
       </div>
 
       <!-- Drawer Content Body -->
@@ -982,7 +974,7 @@
           <span>{{ t().deletePackageAction }}</span>
         </button>
 
-        <button type="button" class="btn-drawer-close" (click)="closeDrawer()">
+        <button type="button" class="nk-modal-close btn-drawer-close" (click)="closeDrawer()">
           {{ t().closeBtn }}
         </button>
       </div>
@@ -993,14 +985,14 @@
   <!-- 3. SUB-MODAL: DEDUCT HOURS & RECORD SESSION                                -->
   <!-- ========================================================================= -->
   @if (isRecordUsageModalOpen()) {
-    <div class="modal-overlay modal-overlay--nested" (click)="closeRecordUsageModal()" role="presentation">
-      <div class="modal-card modal-card--sm" (click)="$event.stopPropagation()" role="presentation">
+    <div class="nk-backdrop modal-overlay modal-overlay--nested" (click)="closeRecordUsageModal()" role="presentation">
+      <div class="nk-modal modal-card modal-card--sm" (click)="$event.stopPropagation()" role="presentation">
         <div class="modal-head">
           <div class="modal-head-info">
-            <h3 class="modal-title">{{ t().deductSessionTitle }}</h3>
+            <h3 class="nk-modal-title modal-title">{{ t().deductSessionTitle }}</h3>
             <p class="modal-subtitle">{{ t().deductSessionSubtitle }}</p>
           </div>
-          <button type="button" class="modal-close-btn" (click)="closeRecordUsageModal()">&times;</button>
+          <button type="button" class="nk-modal-close modal-close-btn" (click)="closeRecordUsageModal()">&times;</button>
         </div>
 
         <form (submit)="confirmRecordUsage(); $event.preventDefault()" class="modal-form-body">
@@ -1040,7 +1032,7 @@
             </div>
           </div>
 
-          <div class="modal-actions-footer" style="margin-top: 18px;">
+          <div class="nk-modal-actions modal-actions-footer" style="margin-top: 18px;">
             <button type="button" class="modal-btn-cancel" (click)="closeRecordUsageModal()">{{ t().cancel }}</button>
             <button type="submit" class="modal-btn-save">{{ t().confirmDeductionBtn }}</button>
           </div>
@@ -1066,10 +1058,10 @@
 
   <!-- Modal: Edit Package Modal (Item 29) -->
   @if (isEditModalOpen() && editingPackage()) {
-  <div class="modal-overlay" style="position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: flex; align-items: flex-start; justify-content: center; overflow-y: auto; z-index: 9999; padding: 16px;" (click)="closeEditModal()" role="presentation">
-    <div class="modal-dialog-box" style="margin: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); width: 100%; max-width: 480px; padding: 24px; box-shadow: 0 20px 40px rgba(0,0,0,0.3);" (click)="$event.stopPropagation()" role="presentation">
+  <div class="nk-backdrop modal-overlay" style="position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: flex; align-items: flex-start; justify-content: center; overflow-y: auto; z-index: 9999; padding: 16px;" (click)="closeEditModal()" role="presentation">
+    <div class="nk-modal modal-dialog-box" style="margin: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); width: 100%; max-width: 480px; padding: 24px; box-shadow: 0 20px 40px rgba(0,0,0,0.3);" (click)="$event.stopPropagation()" role="presentation">
       <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px;">
-        <h3 style="margin: 0; font-size: 1.25rem; font-weight: 700; color: var(--text);">
+        <h3 class="nk-modal-title" style="margin: 0; font-size: 1.25rem; font-weight: 700; color: var(--text);">
           {{ t().editPackageTitle }}
         </h3>
         <button type="button" (click)="closeEditModal()" style="background: transparent; border: none; font-size: 1.5rem; color: var(--text-dim); cursor: pointer;">&times;</button>
@@ -1103,7 +1095,7 @@
         </div>
       </div>
 
-      <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 24px;">
+      <div class="nk-modal-actions" style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 24px;">
         <button type="button" class="modal-btn-cancel" (click)="closeEditModal()">{{ t().cancel }}</button>
         <button type="button" class="modal-btn-save" (click)="saveEditedPackage()">{{ t().save }}</button>
       </div>

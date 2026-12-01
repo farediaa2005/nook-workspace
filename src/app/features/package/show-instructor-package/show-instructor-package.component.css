@@ -400,7 +400,7 @@
 
 .students-table th {
   padding: 10px 12px;
-  font-size: var(--fs-xs);
+  font-size: var(--fs-sm); /* same as the other tables */
   font-weight: 700;
   color: var(--text-dim);
   text-transform: uppercase;
@@ -2803,4 +2803,17 @@ tr.row--menu-open td {
   .page-subtitle {
     font-size: var(--fs-sm);
   }
+}
+
+/* header row: the shared search box takes the free space, the filter and the sell button stay on one line */
+.head-controls app-search-box {
+  flex: 1 1 240px;
+  min-width: 200px;
+  max-width: 320px;
+}
+
+.head-controls button,
+.head-controls .date-filter-wrapper {
+  white-space: nowrap;
+  flex-shrink: 0;
 }

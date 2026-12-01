@@ -343,17 +343,17 @@
      MODAL 1: ADD / EDIT BOOKING MODAL
      ============================================================ -->
 @if (isBookingModalOpen()) {
-<div class="modal-backdrop" (click)="closeBookingModal()" role="presentation">
-  <div class="modal-dialog modal-dialog--wide" (click)="$event.stopPropagation()" role="presentation">
+<div class="nk-backdrop modal-backdrop" (click)="closeBookingModal()" role="presentation">
+  <div class="nk-modal modal-dialog modal-dialog--wide" (click)="$event.stopPropagation()" role="presentation">
     <!-- Modal Header -->
     <div class="modal-header">
       <div class="modal-header__text">
-        <h2 class="modal-title">
+        <h2 class="nk-modal-title modal-title">
           {{ editingCardId() ? (t().edit + ' ' + t().classrooms) : t().newClassroomBooking }}
         </h2>
         <p class="modal-subtitle">{{ t().configureBookingDetails }}</p>
       </div>
-      <button type="button" class="btn-close-circle" (click)="closeBookingModal()" aria-label="Close">
+      <button type="button" class="nk-modal-close btn-close-circle" (click)="closeBookingModal()" aria-label="Close">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <line x1="18" y1="6" x2="6" y2="18"></line>
           <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -958,7 +958,7 @@
     </div>
 
     <!-- Modal Footer -->
-    <div class="modal-footer" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+    <div class="nk-modal-actions modal-footer" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
       @if (editingCardId()) {
         <button type="button" class="btn btn--danger" (click)="deleteCurrentEditingBooking()"
           style="background: rgba(239, 68, 68, 0.15); color: var(--danger-strong); border: 1px solid rgba(239, 68, 68, 0.3); padding: 8px 16px; border-radius: var(--radius-xs); font-weight: 600; cursor: pointer;">
@@ -990,17 +990,17 @@
      MODAL 2: CHECKOUT MODAL
      ============================================================ -->
 @if (isCheckoutModalOpen() && activeCheckoutCard()) {
-<div class="modal-backdrop" (click)="closeCheckoutModal()" role="presentation">
-  <div class="modal-dialog modal-dialog--checkout" (click)="$event.stopPropagation()" role="presentation">
+<div class="nk-backdrop modal-backdrop" (click)="closeCheckoutModal()" role="presentation">
+  <div class="nk-modal modal-dialog modal-dialog--checkout" (click)="$event.stopPropagation()" role="presentation">
     <!-- Modal Header -->
     <div class="modal-header">
       <div class="modal-header__text">
-        <h2 class="modal-title">{{ t().classroomCheckout }}</h2>
+        <h2 class="nk-modal-title modal-title">{{ t().classroomCheckout }}</h2>
         <p class="modal-subtitle">
           {{ t().finalizingSessionFor }} {{ activeCheckoutCard()?.name }} &bull; {{ activeCheckoutCard()?.instructor }}
         </p>
       </div>
-      <button type="button" class="btn-close-circle" (click)="closeCheckoutModal()" aria-label="Close">
+      <button type="button" class="nk-modal-close btn-close-circle" (click)="closeCheckoutModal()" aria-label="Close">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <line x1="18" y1="6" x2="6" y2="18"></line>
           <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -1406,14 +1406,14 @@
      SUB-MODAL 1: CATERING PICKER
      ============================================================ -->
 @if (isCateringModalOpen()) {
-<div class="modal-backdrop modal-backdrop--nested" (click)="closeCateringModal()" role="presentation">
-  <div class="modal-dialog modal-dialog--products" (click)="$event.stopPropagation()" role="presentation">
+<div class="nk-backdrop modal-backdrop modal-backdrop--nested" (click)="closeCateringModal()" role="presentation">
+  <div class="nk-modal modal-dialog modal-dialog--products" (click)="$event.stopPropagation()" role="presentation">
     <div class="modal-header">
       <div class="modal-header__text">
-        <h2 class="modal-title">{{ t().addCanteenOrders }}</h2>
+        <h2 class="nk-modal-title modal-title">{{ t().addCanteenOrders }}</h2>
         <p class="modal-subtitle">{{ t().selectItemsOrCustom }}</p>
       </div>
-      <button type="button" class="btn-close-circle" (click)="closeCateringModal()" aria-label="Close">
+      <button type="button" class="nk-modal-close btn-close-circle" (click)="closeCateringModal()" aria-label="Close">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <line x1="18" y1="6" x2="6" y2="18"></line>
           <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -1451,7 +1451,7 @@
       </div>
     </div>
 
-    <div class="products-modal-footer">
+    <div class="nk-modal-actions products-modal-footer">
       <div class="products-total">
         <span class="sub-label">{{ t().cateringTotal }}</span>
         <strong class="total-val">{{ checkoutCateringAmount().toFixed(2) }} {{ t().currency }}</strong>
@@ -1468,14 +1468,14 @@
      SUB-MODAL 2: PRINTING CALCULATOR
      ============================================================ -->
 @if (isPrintingModalOpen()) {
-<div class="modal-backdrop modal-backdrop--nested" (click)="closePrintingModal()" role="presentation">
-  <div class="modal-dialog modal-dialog--products" (click)="$event.stopPropagation()" role="presentation">
+<div class="nk-backdrop modal-backdrop modal-backdrop--nested" (click)="closePrintingModal()" role="presentation">
+  <div class="nk-modal modal-dialog modal-dialog--products" (click)="$event.stopPropagation()" role="presentation">
     <div class="modal-header">
       <div class="modal-header__text">
-        <h2 class="modal-title">{{ t().calcPrintingCharges }}</h2>
+        <h2 class="nk-modal-title modal-title">{{ t().calcPrintingCharges }}</h2>
         <p class="modal-subtitle">{{ t().calcByPagesOrCustom }}</p>
       </div>
-      <button type="button" class="btn-close-circle" (click)="closePrintingModal()" aria-label="Close">
+      <button type="button" class="nk-modal-close btn-close-circle" (click)="closePrintingModal()" aria-label="Close">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <line x1="18" y1="6" x2="6" y2="18"></line>
           <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -1514,7 +1514,7 @@
       </div>
     </div>
 
-    <div class="products-modal-footer">
+    <div class="nk-modal-actions products-modal-footer">
       <div class="products-total">
         <span class="sub-label">{{ t().printingTotal }}</span>
         <strong class="total-val">
@@ -1533,14 +1533,14 @@
      SUB-MODAL 3: RATE & DURATION EDITOR
      ============================================================ -->
 @if (isRateModalOpen()) {
-<div class="modal-backdrop modal-backdrop--nested" (click)="closeRateModal()" role="presentation">
-  <div class="modal-dialog modal-dialog--products" (click)="$event.stopPropagation()" role="presentation">
+<div class="nk-backdrop modal-backdrop modal-backdrop--nested" (click)="closeRateModal()" role="presentation">
+  <div class="nk-modal modal-dialog modal-dialog--products" (click)="$event.stopPropagation()" role="presentation">
     <div class="modal-header">
       <div class="modal-header__text">
-        <h2 class="modal-title">{{ t().editRateAndDuration }}</h2>
+        <h2 class="nk-modal-title modal-title">{{ t().editRateAndDuration }}</h2>
         <p class="modal-subtitle">{{ t().adjustRateAndHours }}</p>
       </div>
-      <button type="button" class="btn-close-circle" (click)="closeRateModal()" aria-label="Close">
+      <button type="button" class="nk-modal-close btn-close-circle" (click)="closeRateModal()" aria-label="Close">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <line x1="18" y1="6" x2="6" y2="18"></line>
           <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -1574,7 +1574,7 @@
       </div>
     </div>
 
-    <div class="products-modal-footer">
+    <div class="nk-modal-actions products-modal-footer">
       <div class="products-total">
         <span class="sub-label">{{ t().rentalTotal }}</span>
         <strong class="total-val">{{ (customRateInput() * customDurationInput()).toFixed(2) }} {{ t().currency

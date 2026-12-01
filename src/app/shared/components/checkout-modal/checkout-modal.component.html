@@ -1,14 +1,14 @@
-<div class="modal-overlay" (click)="closed.emit()" role="presentation">
-  <div class="modal-card modal-card--checkout" (click)="$event.stopPropagation()" role="presentation">
+<div class="nk-backdrop modal-overlay" (click)="closed.emit()" role="presentation">
+  <div class="nk-modal modal-card modal-card--checkout" (click)="$event.stopPropagation()" role="presentation">
     <!-- Header -->
     <div class="modal-head">
       <div class="modal-head-text">
-        <h2 class="modal-title">{{ data().title }}</h2>
+        <h2 class="nk-modal-title modal-title">{{ data().title }}</h2>
         @if (data().subtitle) {
           <p class="modal-subtitle">{{ data().subtitle }}</p>
         }
       </div>
-      <button type="button" class="btn-close-circle" (click)="closed.emit()" aria-label="Close">
+      <button type="button" class="nk-modal-close btn-close-circle" (click)="closed.emit()" aria-label="Close">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <line x1="18" y1="6" x2="6" y2="18"></line>
           <line x1="6" y1="6" x2="18" y2="18"></line>

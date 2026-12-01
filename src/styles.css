@@ -1353,3 +1353,114 @@ body.rtl input::placeholder,
   z-index: 2;
   background-color: var(--surface);
 }
+
+/* ============================================================
+   SHARED POPUP SKIN (one look for every modal / dialog / drawer)
+   Each popup carries these classes in its template:
+     nk-backdrop       the dark layer behind it
+     nk-modal          the panel
+     nk-modal-title    its title
+     nk-modal-actions  the bar with its buttons
+   The values come from the theme tokens, so light and dark follow the theme.
+   !important is needed because each page's own (older) modal styles are
+   scoped to that page and would otherwise win; :not(#_) gives the rules an id-level weight
+   so they also win over the pages' own !important rules.
+   ============================================================ */
+.nk-backdrop:not(#_) {
+  background: var(--overlay) !important;
+  backdrop-filter: blur(4px) !important;
+  -webkit-backdrop-filter: blur(4px) !important;
+}
+
+.nk-modal:not(#_) {
+  background: var(--surface) !important;
+  color: var(--text);
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-lg) !important;
+  box-shadow: var(--shadow-lg) !important;
+  font-family: inherit;
+}
+
+.nk-modal-title:not(#_) {
+  font-size: var(--fs-lg) !important;
+  font-weight: 800 !important;
+  line-height: 1.35 !important;
+  color: var(--text) !important;
+  letter-spacing: 0 !important;
+}
+
+/* the buttons in a popup's action bar: same height, corners and text everywhere */
+.nk-modal-actions button:not(#_),
+.nk-modal-actions a.btn:not(#_) {
+  height: 44px !important;
+  min-height: 44px !important;
+  padding-block: 0 !important;
+  border-radius: var(--radius-sm) !important;
+  font-size: var(--fs-base) !important;
+  font-weight: 700 !important;
+  font-family: inherit !important;
+}
+
+/* the close (X) button of every popup: one round 36px button */
+.nk-modal-close:not(#_) {
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 50% !important;
+  border: 1px solid var(--border) !important;
+  background: var(--surface-2) !important;
+  color: var(--text-dim) !important;
+  font-size: 20px !important;
+  line-height: 1 !important;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.nk-modal-close:not(#_):hover {
+  color: var(--text) !important;
+  border-color: var(--text-dim) !important;
+}
+
+.nk-modal-close:not(#_) svg {
+  width: 16px !important;
+  height: 16px !important;
+}
+
+/* ============================================================
+   CARD CORNERS (two sizes across every page)
+   small number cards → --radius (14px); large table / chart / schedule containers → --radius-lg (20px)
+   ============================================================ */
+.metric-card:not(#_),
+.stat-card:not(#_),
+.channel-card:not(#_),
+.top-card:not(#_),
+.dash-action-card:not(#_) {
+  border-radius: var(--radius) !important;
+}
+
+.table-container-card:not(#_),
+.table-card:not(#_),
+.ledger-card:not(#_),
+.reservations-table-card:not(#_),
+.college-table-panel:not(#_),
+.dashboard-card:not(#_),
+.analytics-card:not(#_),
+.schedule-card:not(#_) {
+  border-radius: var(--radius-lg) !important;
+}
+
+/* deleting a paid session: its money stays on the shift */
+.paid-delete-warning {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-xs);
+  background: var(--warning-bg, rgba(245, 185, 33, 0.12));
+  border: 1px solid rgba(245, 185, 33, 0.35);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+}

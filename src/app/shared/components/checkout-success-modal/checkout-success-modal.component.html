@@ -1,5 +1,5 @@
-<div class="modal-backdrop" (click)="onClose()" role="presentation">
-  <div class="modal-card" (click)="$event.stopPropagation()" role="presentation">
+<div class="nk-backdrop modal-backdrop" (click)="onClose()" role="presentation">
+  <div class="nk-modal modal-card" (click)="$event.stopPropagation()" role="presentation">
     <!-- Top Status Banner -->
     <div class="success-banner">
       <div class="success-icon-wrap">
@@ -7,7 +7,7 @@
           <polyline points="20 6 9 17 4 12" />
         </svg>
       </div>
-      <h3 class="success-title">{{ t().checkoutSuccessTitle }}</h3>
+      <h3 class="nk-modal-title success-title">{{ t().checkoutSuccessTitle }}</h3>
       <p class="invoice-number-tag">{{ invoiceData().invoiceNumber }}</p>
     </div>
 
@@ -125,7 +125,7 @@
     </div>
 
     <!-- Actions -->
-    <div class="modal-actions">
+    <div class="nk-modal-actions modal-actions">
       <button class="btn btn--print" (click)="onPrint()">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <polyline points="6 9 6 2 18 2 18 9" />
@@ -135,7 +135,7 @@
         <span>{{ t().printInvoiceBtn }}</span>
       </button>
 
-      <button class="btn btn--close" (click)="onClose()">
+      <button class="nk-modal-close btn btn--close" (click)="onClose()">
         <span>{{ t().closeBtn }}</span>
       </button>
     </div>

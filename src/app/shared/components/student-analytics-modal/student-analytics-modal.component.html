@@ -1,4 +1,4 @@
-<div class="modal-backdrop" (click)="closed.emit()" role="presentation">
+<div class="nk-backdrop modal-backdrop" (click)="closed.emit()" role="presentation">
   <div class="analytics-drawer" (click)="$event.stopPropagation()" role="presentation">
     <!-- Drawer Header -->
     <div class="drawer-header">
@@ -8,7 +8,7 @@
         </div>
         <div class="profile-info">
           <div class="name-badge-row">
-            <h2 class="student-name">{{ analytics()?.studentName || studentName() || t().wsStudent }}</h2>
+            <h2 class="nk-modal-title student-name">{{ analytics()?.studentName || studentName() || t().wsStudent }}</h2>
             @if (analytics()?.isBlacklisted) {
               <app-status-badge tone="danger" [text]="t().anaBlacklisted" [dot]="false"></app-status-badge>
             } @else {
@@ -19,7 +19,7 @@
         </div>
       </div>
 
-      <button class="drawer-close-btn" (click)="closed.emit()" title="Close">
+      <button class="nk-modal-close drawer-close-btn" (click)="closed.emit()" title="Close">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M18 6 6 18M6 6l12 12" />
         </svg>

@@ -243,6 +243,16 @@ Every repeated UI piece comes from `src/app/shared/components/`.
 **Modal**
 - Backdrop `--overlay`. Panel `--surface`, radius `--radius-lg`, `--shadow-lg`. Max width 520 / 720 / 960 px (sm / md / lg).
 - Header title `--fs-lg` 800. Footer actions are right-aligned in LTR and left-aligned in RTL, with primary last.
+- **Shared skin (2026-12-01):** every popup carries these classes, styled once in `styles.css` ("SHARED POPUP SKIN"):
+  `nk-backdrop` (dark layer, `--overlay` + blur) · `nk-modal` (panel) · `nk-modal-title` · `nk-modal-actions` (buttons bar: 44 px high, `--radius-sm`, `--fs-base` 700) · `nk-modal-close` (round 36 px X).
+  A new popup adds the same classes (or uses `<app-modal>` / `<app-confirm-dialog>`, which already have them). The rules use `:not(#_)` so they win over a page's own older modal styles.
+
+**Card corners**
+- Small number cards (`metric-card`, `stat-card`, `channel-card`, `top-card`, `dash-action-card`) → `--radius` (14 px).
+- Large containers (tables, charts, schedule: `table-container-card`, `table-card`, `ledger-card`, `dashboard-card`, `analytics-card`, `schedule-card` …) → `--radius-lg` (20 px). Set once in `styles.css` ("CARD CORNERS").
+
+**Search**
+- Every list page uses `<app-search-box>` (one shape everywhere).
 
 **Table**
 - Header `--fs-xs` 700 `--text-dim` on `--surface-2`. Rows `--fs-base`, 1 px `--border` dividers, hover `--surface-2`.
